@@ -1,0 +1,204 @@
+/* =================================================================
+   Biznet Design System — Colors & Typography
+   ================================================================= */
+
+/* ---------- Fonts ---------- */
+@font-face {
+  font-family: 'Arboria';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('./fonts/Arboria-Book.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Arboria';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('./fonts/Arboria-Bold.ttf') format('truetype');
+}
+
+:root {
+  /* =========================================================
+     BRAND COLORS — sourced from official Biznet color breakdown
+     ========================================================= */
+
+  /* Core brand palette (logo gradient, top → bottom) */
+  --bz-sky-100:   #99D7F7; /* B symbol gradient top  */
+  --bz-cyan-500:  #00A9E8; /* B symbol primary cyan  */
+  --bz-blue-600:  #0057A5; /* mid blue (logo gradient) */
+  --bz-blue-800:  #25378D; /* deep blue */
+  --bz-indigo-900:#312783; /* royal indigo */
+  --bz-indigo-950:#291F6C; /* Biznet logotype (darkest) */
+
+  /* Aliases — design-time primary tokens */
+  --bz-primary:        var(--bz-indigo-950);   /* logotype navy */
+  --bz-primary-ink:    #1B1452;                /* slightly deeper than logotype for text */
+  --bz-accent:         var(--bz-cyan-500);     /* signature cyan */
+  --bz-accent-light:   var(--bz-sky-100);
+  --bz-accent-deep:    var(--bz-blue-600);
+
+  /* Brand gradient — the signature "B" sweep */
+  --bz-gradient-brand: linear-gradient(180deg, #99D7F7 0%, #00A9E8 22%, #0057A5 52%, #25378D 76%, #291F6C 100%); /* @kind color */
+  --bz-gradient-hero:  linear-gradient(135deg, #00A9E8 0%, #0057A5 45%, #291F6C 100%); /* @kind color */
+  --bz-gradient-soft:  linear-gradient(180deg, #F4FAFE 0%, #E7F4FD 100%); /* @kind color */
+  --bz-gradient-ink:   linear-gradient(135deg, #25378D 0%, #291F6C 100%); /* @kind color */
+
+  /* =========================================================
+     NEUTRALS — cool, slightly blue-tinted greys
+     ========================================================= */
+  --bz-white:    #FFFFFF;
+  --bz-grey-50:  #F6F8FB;
+  --bz-grey-100: #EDF1F7;
+  --bz-grey-200: #DDE3EC;
+  --bz-grey-300: #C2CBD8;
+  --bz-grey-400: #97A2B3;
+  --bz-grey-500: #6B7689;
+  --bz-grey-600: #4A5363;
+  --bz-grey-700: #333A48;
+  --bz-grey-800: #1F2330;
+  --bz-grey-900: #11131B;
+
+  /* =========================================================
+     SEMANTIC COLORS
+     ========================================================= */
+  --bz-fg-1:       var(--bz-primary-ink);   /* primary text  */
+  --bz-fg-2:       var(--bz-grey-700);      /* secondary text */
+  --bz-fg-3:       var(--bz-grey-500);      /* tertiary / muted */
+  --bz-fg-inverse: var(--bz-white);
+  --bz-fg-link:    var(--bz-accent);
+  --bz-fg-link-hover: var(--bz-blue-600);
+
+  --bz-bg-1:       var(--bz-white);
+  --bz-bg-2:       var(--bz-grey-50);
+  --bz-bg-3:       var(--bz-grey-100);
+  --bz-bg-inverse: var(--bz-primary);
+  --bz-bg-tint:    #EAF6FE;                 /* very faint cyan wash */
+
+  --bz-border:        var(--bz-grey-200);
+  --bz-border-strong: var(--bz-grey-300);
+  --bz-border-focus:  var(--bz-accent);
+
+  /* Status colors (tuned to the cool palette) */
+  --bz-success: #18A957;
+  --bz-warning: #F2A60D;
+  --bz-danger:  #E0263C;
+  --bz-info:    var(--bz-accent);
+
+  /* =========================================================
+     RADII
+     ========================================================= */
+  --bz-radius-xs: 4px;
+  --bz-radius-sm: 8px;
+  --bz-radius-md: 12px;
+  --bz-radius-lg: 20px;
+  --bz-radius-xl: 28px;
+  --bz-radius-pill: 999px;
+
+  /* =========================================================
+     SHADOWS / ELEVATION
+     ========================================================= */
+  --bz-shadow-xs: 0 1px 2px rgba(41, 31, 108, 0.06);
+  --bz-shadow-sm: 0 2px 6px rgba(41, 31, 108, 0.08);
+  --bz-shadow-md: 0 8px 24px rgba(41, 31, 108, 0.10);
+  --bz-shadow-lg: 0 16px 48px rgba(41, 31, 108, 0.14);
+  --bz-shadow-glow: 0 0 0 4px rgba(0, 169, 232, 0.18);
+
+  /* =========================================================
+     SPACING (4px base)
+     ========================================================= */
+  --bz-space-1: 4px;
+  --bz-space-2: 8px;
+  --bz-space-3: 12px;
+  --bz-space-4: 16px;
+  --bz-space-5: 24px;
+  --bz-space-6: 32px;
+  --bz-space-7: 48px;
+  --bz-space-8: 64px;
+  --bz-space-9: 96px;
+
+  /* =========================================================
+     TYPOGRAPHY — Arboria is the brand face
+     ========================================================= */
+  --bz-font-display: 'Arboria', 'Nunito', 'Helvetica Neue', system-ui, sans-serif;
+  --bz-font-body:    'Arboria', 'Nunito', 'Helvetica Neue', system-ui, sans-serif;
+  --bz-font-mono:    'JetBrains Mono', 'SF Mono', 'Menlo', monospace;
+
+  /* Type scale */
+  --bz-fs-display-2xl: 72px;
+  --bz-fs-display-xl:  56px;
+  --bz-fs-display-lg:  44px;
+  --bz-fs-h1:          36px;
+  --bz-fs-h2:          28px;
+  --bz-fs-h3:          22px;
+  --bz-fs-h4:          18px;
+  --bz-fs-body:        16px;
+  --bz-fs-small:       14px;
+  --bz-fs-caption:     12px;
+
+  --bz-lh-tight:  1.1;  /* @kind font */
+  --bz-lh-snug:   1.25; /* @kind font */
+  --bz-lh-normal: 1.5;  /* @kind font */
+  --bz-lh-loose:  1.7;  /* @kind font */
+
+  /* Tracking — Biznet headline default is -25 (i.e. -0.025em / -25 thousandths of an em) */
+  --bz-tracking-tight: -0.025em;  /* -25 — display & hero headlines */
+  --bz-tracking-snug:  -0.01em;   /* -10 — body headings */
+  --bz-tracking-normal:0;
+  --bz-tracking-wide:  0.04em;    /*  40 — small caps */
+  --bz-tracking-eyebrow:0.14em;   /* 140 — uppercase eyebrows */
+}
+
+/* =====================================================================
+   SEMANTIC ELEMENT STYLES
+   ===================================================================== */
+
+.bz-display-2xl,
+.bz-display-xl,
+.bz-display-lg,
+.bz-h1, .bz-h2, .bz-h3, .bz-h4 {
+  font-family: var(--bz-font-display);
+  font-weight: 700;
+  color: var(--bz-fg-1);
+  letter-spacing: var(--bz-tracking-tight);
+  line-height: var(--bz-lh-tight);
+  margin: 0;
+  text-wrap: balance;
+}
+
+.bz-display-2xl { font-size: var(--bz-fs-display-2xl); }
+.bz-display-xl  { font-size: var(--bz-fs-display-xl); }
+.bz-display-lg  { font-size: var(--bz-fs-display-lg); }
+.bz-h1 { font-size: var(--bz-fs-h1); }
+.bz-h2 { font-size: var(--bz-fs-h2); letter-spacing: var(--bz-tracking-snug); }
+.bz-h3 { font-size: var(--bz-fs-h3); letter-spacing: var(--bz-tracking-snug); }
+.bz-h4 { font-size: var(--bz-fs-h4); letter-spacing: 0; }
+
+.bz-body, p.bz-body {
+  font-family: var(--bz-font-body);
+  font-size: var(--bz-fs-body);
+  line-height: var(--bz-lh-normal);
+  color: var(--bz-fg-2);
+  margin: 0;
+}
+
+.bz-small  { font-size: var(--bz-fs-small);   line-height: var(--bz-lh-normal); color: var(--bz-fg-2); }
+.bz-caption{ font-size: var(--bz-fs-caption); line-height: var(--bz-lh-normal); color: var(--bz-fg-3); }
+
+.bz-eyebrow {
+  font-family: var(--bz-font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: var(--bz-tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--bz-accent);
+}
+
+.bz-mono { font-family: var(--bz-font-mono); }
+
+.bz-text-gradient {
+  background: var(--bz-gradient-hero);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
