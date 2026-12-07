@@ -50,6 +50,7 @@
 <script src="team-select.js"></script>
 <script>
 let wi=0,f='all';
+const esc=SLC.esc;
 const T=id=>SLC.T[id];
 const tmv=(id,lose)=>`<div class="tm ${lose?'l':''}"><img src="${SLC.logoSrc(T(id))}" alt=""><span>${esc(T(id).short)}</span></div>`;
 
