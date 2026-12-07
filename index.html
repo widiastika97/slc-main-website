@@ -36,52 +36,58 @@
 <div class="cut"><div class="in tw"><table class="st" id="stat"></table></div></div></section>
 </div>
 </main>
-<footer><div class="wrap"><img src="img/slc.webp" alt="SLC">SLC 2027 Season 1 &middot; sPN United</div></footer>
+<footer><div class="wrap"><img src="img/slc.webp" alt="SLC">SLC 2027 Season 1 &middot; SPN United</div></footer>
 
-<dialog id="dlg"><div class="dh"><img id="dl" alt=""><div><h3 class="d" id="dn"></h3><p id="dt"></p></div><button class="x" aria-label="Tutup" onclick="dlg.close()">&times;</button></div>
-<table><thead><tr><th>Posisi</th><th>Nickname</th><th>Nama</th></tr></thead><tbody id="dr"></tbody></table></dialog>
+<dialog id="dlg"><div class="dh"><div><h3 class="d" id="dn"></h3><p id="dt"></p></div><button class="x" aria-label="Tutup" onclick="dlg.close()">&times;</button></div>
+<div class="tglogo"><img id="dl" alt=""></div>
+<div class="tmem" id="dr"></div></dialog>
 
 <dialog id="sd" class="wide"><div class="dh"><div><h3 class="d" id="sn"></h3><p id="ss"></p></div><button class="x" aria-label="Tutup" onclick="sd.close()">&times;</button></div><div class="shot"><img id="si" alt=""></div></dialog>
 
 <script src="shared.js"></script>
 <script>
-const {TEAMS,T,weeks,esc}=SLC;
 let wi=0,f='all';
-const tmv=(id,lose)=>`<div class="tm ${lose?'l':''}"><img src="${T[id].logo}" alt=""><span>${esc(T[id].short)}</span></div>`;
+const T=id=>SLC.T[id];
+const tmv=(id,lose)=>`<div class="tm ${lose?'l':''}"><img src="${SLC.logoSrc(T(id))}" alt=""><span>${esc(T(id).short)}</span></div>`;
 
 function renderHome(){
  const m=SLC.next();
- if(m){const dt=SLC.date(m.d),tm=SLC.time(m.d);
-  nm.innerHTML=`<p class="eyebrow">Pertandingan berikutnya &middot; Week ${m.w+1}</p><div class="nmr"><div class="nt"><img src="${T[m.x].logo}" alt="">${esc(T[m.x].short)}</div><div class="nv"><b>VS</b><span>${dt?esc(dt):'Tanggal diumumkan'}</span><span>${tm?esc(tm)+' WIB':'BO3'}</span></div><div class="nt"><img src="${T[m.y].logo}" alt="">${esc(T[m.y].short)}</div></div>`}
- else{const top=SLC.table()[0],t=T[top.id];
-  nm.innerHTML=`<p class="eyebrow">Regular season selesai</p><div class="nmr"><div class="nt"><img src="${t.logo}" alt="">${esc(t.short)}</div><div class="nv"><b>#1</b><span>Puncak klasemen</span></div><div class="nt"></div></div>`}}
+ if(m){const dt=SLC.date(SLC.matches().indexOf(m)),tm=SLC.time(SLC.matches().indexOf(m));
+  const X=T(m.a),Y=T(m.b);
+  nm.innerHTML=`<p class="eyebrow">Pertandingan berikutnya &middot; Week ${m.week+1}</p><div class="nmr"><div class="nt"><img src="${SLC.logoSrc(X)}" alt="">${esc(X.short)}</div><div class="nv"><b>VS</b><span>${dt?esc(dt):'Tanggal diumumkan'}</span><span>${tm?esc(tm)+' WIB':'BO3'}</span></div><div class="nt"><img src="${SLC.logoSrc(Y)}" alt="">${esc(Y.short)}</div></div>`}
+ else{const top=SLC.table()[0];if(!top)return;const t=T(top.id);
+  nm.innerHTML=`<p class="eyebrow">Regular season selesai</p><div class="nmr"><div class="nt"><img src="${SLC.logoSrc(t)}" alt="">${esc(t.short)}</div><div class="nv"><b>#1</b><span>Puncak klasemen</span></div><div class="nt"></div></div>`}}
 
 function renderSchedule(){
- wk.innerHTML=weeks.map((_,k)=>`<button class="wp" aria-pressed="${k==wi}" data-i="${k}"><span>W${k+1}</span><i></i></button>`).join('');
- const out=weeks[wi].map(([x,y],i)=>({x,y,i,d:wi*4+i})).filter(m=>f=='all'||m.x==f||m.y==f).map(({x,y,i,d})=>{
-  const s=SLC.score(x,y),tm=SLC.time(d),sh=SLC.shot(x,y);
+ wk.innerHTML=Array.from({length:SLC.weekCount()},(_,k)=>`<button class="wp" aria-pressed="${k==wi}" data-i="${k}"><span>W${k+1}</span><i></i></button>`).join('');
+ const out=SLC.matchesOf(wi).map(({m,i})=>({m,i,x:m.a,y:m.b})).filter(o=>f=='all'||o.x==f||o.y==f).map(({m,x,y,i})=>{
+  const s=SLC.score(x,y),tm=SLC.time(i),sh=SLC.shot(x,y);
   const A=s?`<b class="n ${s.a>s.b?'w':''}">${s.a}</b>`:'<b class="n e">-</b>',B=s?`<b class="n ${s.b>s.a?'w':''}">${s.b}</b>`:'<b class="n e">-</b>';
   const mid=`<div class="mc"><span class="t">${tm?esc(tm):(s?'Selesai':'BO3')}</span>${sh?`<button class="dtl" data-x="${x}" data-y="${y}">Details</button>`:''}</div>`;
-  return `<div class="cut dc"><div class="in"><span class="dt">${esc(SLC.date(d)||'Hari '+(i+1)+' \u00b7 tanggal diumumkan')}</span><div class="mt">${tmv(x,s&&s.b>s.a)}${A}${mid}${B}${tmv(y,s&&s.a>s.b)}</div></div></div>`}).join('');
+  return `<div class="cut dc"><div class="in"><span class="dt">${esc(SLC.date(i)||'Tanggal diumumkan')}</span><div class="mt">${tmv(x,s&&s.b>s.a)}${A}${mid}${B}${tmv(y,s&&s.a>s.b)}</div></div></div>`}).join('');
  day.innerHTML=out||'<p class="note">Tidak ada pertandingan.</p>'}
 
 function renderStat(){
  stat.innerHTML='<thead><tr><th>#</th><th>Tim</th><th>Main</th><th>Menang</th><th>Kalah</th><th>Game</th><th>Selisih</th><th>Poin</th></tr></thead><tbody>'+
- SLC.table().map((s,i)=>{const d=s.gw-s.gl,t=T[s.id];
-  return `<tr class="${i==0&&s.p?'top':''}"><td>${i+1}</td><td><img src="${t.logo}" alt="">${esc(t.short)}</td><td>${s.p}</td><td>${s.w}</td><td>${s.l}</td><td>${s.gw}-${s.gl}</td><td>${d>0?'+':''}${d}</td><td>${s.w}</td></tr>`}).join('')+'</tbody>'}
+ SLC.table().map((s,i)=>{const d=s.gw-s.gl,t=SLC.T[s.id]||{short:s.id};
+  return `<tr class="${i==0&&s.p?'top':''}"><td>${i+1}</td><td><img src="${SLC.logoSrc(t)}" alt="">${esc(t.short)}</td><td>${s.p}</td><td>${s.w}</td><td>${s.l}</td><td>${s.gw}-${s.gl}</td><td>${d>0?'+':''}${d}</td><td>${s.w}</td></tr>`}).join('')+'</tbody>'}
 
-const renderAll=()=>{renderHome();renderSchedule();renderStat()};
-strip.innerHTML=TEAMS.map(t=>`<img src="${t.logo}" alt="${esc(t.name)}">`).join('');
-teams.innerHTML=TEAMS.map(t=>`<button class="tc" data-id="${t.id}"><span class="in"><span class="im"><img src="${t.logo}" alt="Logo ${esc(t.name)}"></span><b>${esc(t.name)}</b><small>${esc(t.tag)}</small></span></button>`).join('');
-teams.onclick=e=>{const b=e.target.closest('.tc');if(!b)return;const t=T[b.dataset.id];
- dl.src=t.logo;dn.textContent=t.name;dt.textContent=t.tag;
- dr.innerHTML=t.players.map(p=>`<tr><td>${esc(p.pos)}</td><td>${esc(p.nick)}${p.c?'<span class="cap">Kapten</span>':''}</td><td>${esc(p.name)}</td></tr>`).join('');dlg.showModal()};
+const renderAll=()=>{assertWi();renderHome();renderSchedule();renderStat();renderTeams()};
+function assertWi(){if(wi>=SLC.weekCount())wi=SLC.weekCount()-1}
+const tcTeams=()=>SLC.teams();
+function renderTeams(){
+ const list=tcTeams();
+ strip.innerHTML=list.map(t=>`<img src="${SLC.logoSrc(t)}" alt="${esc(t.name)}">`).join('');
+ teams.innerHTML=list.map(t=>`<button class="tc" data-id="${t.id}"><span class="in"><span class="im"><img src="${SLC.logoSrc(t)}" alt="Logo ${esc(t.name)}"></span><b>${esc(t.name)}</b><small>${esc(t.tag)}</small></span></button>`).join('');
+ flt.innerHTML='<option value="all">Semua tim</option>'+list.map(t=>`<option value="${t.id}"${t.id==f?' selected':''}>${esc(t.short)}</option>`).join('')}
+teams.onclick=e=>{const b=e.target.closest('.tc');if(!b)return;const t=SLC.T[b.dataset.id];
+ dn.textContent=t.name;dt.textContent=t.tag;dl.src=SLC.logoSrc(t);
+ dr.innerHTML=t.players.map(p=>`<div class="pl"><span class="ph"><img src="${SLC.photoSrc(p)}" alt="Foto ${esc(p.nick)}"></span><b>${esc(p.nick)}${p.c?'<span class="cap">Kapten</span>':''}</b><small>${esc(p.pos)||'—'}</small><small class="mut">${esc(p.name)}</small></div>`).join('');dlg.showModal()};
 dlg.onclick=e=>{if(e.target==dlg)dlg.close()};
 day.onclick=e=>{const b=e.target.closest('.dtl');if(!b)return;const x=b.dataset.x,y=b.dataset.y,s=SLC.score(x,y),id=SLC.shot(x,y);if(!id)return;
- sn.textContent=T[x].short+' vs '+T[y].short;ss.textContent=s?s.a+' : '+s.b:'';si.src=SLC.shotUrl(id);si.alt='Screenshot hasil '+T[x].short+' vs '+T[y].short;sd.showModal()};
+ sn.textContent=SLC.T[x].short+' vs '+SLC.T[y].short;ss.textContent=s?s.a+' : '+s.b:'';si.src=SLC.shotUrl(id);si.alt='Screenshot hasil '+SLC.T[x].short+' vs '+SLC.T[y].short;sd.showModal()};
 sd.onclick=e=>{if(e.target==sd)sd.close()};
 wk.onclick=e=>{const b=e.target.closest('.wp');if(b){wi=+b.dataset.i;renderSchedule()}};
-flt.innerHTML='<option value="all">Semua tim</option>'+TEAMS.map(t=>`<option value="${t.id}">${esc(t.short)}</option>`).join('');
 flt.onchange=()=>{f=flt.value;renderSchedule()};
 renderAll();SLC.subscribe(renderAll);
 SLC.connect().catch(()=>{});
