@@ -3,7 +3,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="ds/colors_and_type.css">
 <link rel="stylesheet" href="vendor/tom-select/tom-select.default.min.css">
-<link rel="stylesheet" href="app.css?v=team-dialog">
+<link rel="stylesheet" href="app.css?v=roster-dialog">
 
 <header class="hd"><div class="wrap hdin">
 <a class="brand" href="#home"><img src="img/slc.webp" alt="SLC"><span>SLC 2027</span></a>
@@ -39,9 +39,14 @@
 </main>
 <footer><div class="wrap"><img src="img/slc.webp" alt="SLC">SLC 2027 Season 1 &middot; SPN United</div></footer>
 
-<dialog id="dlg"><div class="dh"><div><h3 class="d" id="dn"></h3><p id="dt"></p></div><button class="x" aria-label="Tutup" onclick="dlg.close()">&times;</button></div>
-<div class="tglogo"><img id="dl" alt=""></div>
-<div class="tmem" id="dr"></div></dialog>
+<dialog id="dlg" aria-labelledby="dn" aria-describedby="dt">
+ <div class="dh team-dialog-header">
+  <img id="dl" alt="">
+  <div><h3 class="d" id="dn"></h3><p id="dt"></p></div>
+  <button class="x" aria-label="Tutup" onclick="dlg.close()">&times;</button>
+ </div>
+ <ul class="tmem" id="dr" aria-label="Daftar pemain"></ul>
+</dialog>
 
 <dialog id="sd" class="wide"><div class="dh"><div><h3 class="d" id="sn"></h3><p id="ss"></p></div><button class="x" aria-label="Tutup" onclick="sd.close()">&times;</button></div><div class="shot"><img id="si" alt=""></div></dialog>
 
@@ -94,7 +99,10 @@ function renderTeams(){
 }
 teams.onclick=e=>{const b=e.target.closest('.tc');if(!b)return;const t=SLC.T[b.dataset.id];
  dn.textContent=t.name;dt.textContent=t.tag;dl.src=SLC.logoSrc(t);
- dr.innerHTML=t.players.map(p=>`<div class="pl"><span class="ph"><img src="${SLC.photoSrc(p)}" alt="Foto ${esc(p.nick)}"></span><b>${esc(p.nick)}${p.c?'<span class="cap">Kapten</span>':''}</b><small>${esc(p.pos)||'—'}</small><small class="mut">${esc(p.name)}</small></div>`).join('');dlg.showModal()};
+ dr.innerHTML=t.players.map(p=>`<li class="pl">
+  <span class="player-portrait"><span class="ph"><img src="${SLC.photoSrc(p)}" alt=""></span>${p.c?'<span class="captain-mark" role="img" aria-label="Kapten tim" title="Kapten tim">C</span>':''}</span>
+  <b>${esc(p.nick)}</b><small>${esc(p.pos)||'—'}</small><small class="mut">${esc(p.name)}</small>
+ </li>`).join('');dlg.showModal()};
 dlg.onclick=e=>{if(e.target==dlg)dlg.close()};
 day.onclick=e=>{const b=e.target.closest('.dtl');if(!b)return;const m=SLC.matches().find(match=>match.id===b.dataset.match);if(!m)return;
  const {a:x,b:y}=m,s=SLC.score(m.id),id=SLC.shot(m.id);if(!id)return;

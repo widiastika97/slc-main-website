@@ -114,17 +114,21 @@ dialog th{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var
 
 /* dialog susunan tim */
 #dlg{width:min(960px,94vw)}
-.tglogo{display:grid;place-items:center;padding:28px 24px 8px}
-.tglogo img{width:clamp(148px,20vw,184px);aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 0 24px rgba(0,169,232,.45))}
-.tmem{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;padding:18px 24px 34px}
+.team-dialog-header{background:linear-gradient(110deg,var(--raise),var(--surface));border-bottom:1px solid var(--line);padding:16px clamp(16px,3vw,28px);gap:clamp(12px,2vw,18px)}
+.team-dialog-header #dl{width:clamp(56px,9vw,96px);height:auto;aspect-ratio:1;flex:none}
+.team-dialog-header h3{font-size:clamp(22px,4vw,32px);overflow-wrap:anywhere}
+.team-dialog-header p{overflow-wrap:anywhere}
+.team-dialog-header .x{flex-shrink:0}
+.tmem{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;margin:0;padding:28px 24px 32px;list-style:none}
 .pl{display:flex;flex-direction:column;align-items:center;gap:6px;width:144px;max-width:100%;text-align:center;overflow-wrap:anywhere}
-.pl .ph{width:96px;height:96px;display:grid;place-items:center;overflow:hidden;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);background:radial-gradient(circle at 50% 38%,rgba(0,169,232,.28),transparent 72%),color-mix(in srgb,var(--raise) 70%,#000);border:1px solid var(--line)}
+.player-portrait{position:relative;display:block;width:min(104px,100%)}
+.pl .ph{width:100%;aspect-ratio:1;display:grid;place-items:center;overflow:hidden;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);background:radial-gradient(circle at 50% 38%,rgba(0,169,232,.28),transparent 72%),color-mix(in srgb,var(--raise) 70%,#000);border:1px solid var(--line)}
+.captain-mark{position:absolute;top:6px;right:6px;display:grid;place-items:center;width:22px;height:22px;border:1px solid var(--acc2);border-radius:50%;background:var(--surface);color:var(--acc2);font-size:12px;font-weight:700;line-height:1}
 .pl .ph img{width:100%;height:100%;object-fit:cover}
 .pl b{font-size:14px;line-height:1.2;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;text-transform:uppercase;letter-spacing:.02em}
 .pl small{font-size:12px;color:var(--acc2);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 .pl small.mut{color:var(--mut);text-transform:none;letter-spacing:0;font-weight:400}
-.pl .cap{margin-left:0}
-@media(max-width:650px){.tmem{gap:18px;padding-inline:16px}.pl{width:min(144px,calc((100% - 18px)/2))}.pl .ph{max-width:100%}}
+@media(max-width:650px){.tmem{gap:18px;padding-inline:16px}.pl{width:min(144px,calc((100% - 18px)/2))}}
 
 /* jadwal */
 .flt{display:flex;justify-content:flex-end;margin-bottom:20px}
