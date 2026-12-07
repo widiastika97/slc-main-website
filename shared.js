@@ -36,10 +36,16 @@ function normalize(d){
   const o={...t,id:slug(t.id)||('t'+i),logo:t.logo||'img/slc.webp'};
   o.players=(Array.isArray(t.players)?t.players:[]).map(p=>({pos:(p&&p.pos)||'Player',name:(p&&p.name)||'',nick:(p&&p.nick)||'',photo:(p&&p.photo)||'',c:!!(p&&p.c)}));
   return o});
+ const results={};
  const normMatches=matches
   .filter(m=>m&&m.a&&m.b&&known.has(m.a)&&known.has(m.b))
-  .map(m=>({a:m.a,b:m.b,week:Math.max(0,Math.floor(+m.week||0)),date:(m&&m.date)||'',time:(m&&m.time)||''}));
- return{teams:normTeams,matches:normMatches,results:d.results||{}}}
+  .map(m=>{
+   const id=m.id||'legacy-'+m.a+'-'+m.b;
+   const result=d.results?.[m.id||m.a+'_'+m.b];
+   if(result)results[id]=result;
+   return{id,a:m.a,b:m.b,week:Math.max(0,Math.floor(+m.week||0)),date:m.date||'',time:m.time||''};
+  });
+ return{teams:normTeams,matches:normMatches,results}}
 
 SLC.state=normalize(null);rebuildT();
 
@@ -47,18 +53,18 @@ SLC.teams=()=>SLC.state.teams;
 SLC.team=id=>SLC.T[id];
 SLC.matches=()=>SLC.state.matches;
 SLC.mmatch=i=>SLC.state.matches[i]||{};
-SLC.raw=(a,b)=>SLC.state.results[a+'_'+b]||{};
-SLC.score=(a,b)=>{const r=SLC.state.results[a+'_'+b];return okScore(r)?{a:r.a,b:r.b}:null};
+SLC.raw=id=>SLC.state.results[id]||{};
+SLC.score=id=>{const r=SLC.raw(id);return okScore(r)?{a:r.a,b:r.b}:null};
 SLC.dateIso=i=>SLC.mmatch(i).date||'';
 SLC.date=i=>{const v=SLC.dateIso(i);return v?new Date(v+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):''};
 SLC.time=i=>SLC.mmatch(i).time||'';
 SLC.weekCount=()=>SLC.state.matches.reduce((m,x)=>Math.max(m,x.week||0),0)+1;
 SLC.matchesOf=w=>{const o=[];SLC.state.matches.forEach((m,i)=>{if(m.week===w)o.push({m,i})});return o};
 SLC.all=()=>SLC.state.matches.map((m,i)=>({m,i,w:m.week,x:m.a,y:m.b}));
-SLC.next=()=>SLC.state.matches.find(m=>!SLC.score(m.a,m.b))||null;
-SLC.doneCount=()=>SLC.state.matches.filter(m=>SLC.score(m.a,m.b)).length;
+SLC.next=()=>SLC.state.matches.find(m=>!SLC.score(m.id))||null;
+SLC.doneCount=()=>SLC.state.matches.filter(m=>SLC.score(m.id)).length;
 SLC.table=()=>{const S=Object.fromEntries(SLC.state.teams.map(t=>[t.id,{id:t.id,p:0,w:0,l:0,gw:0,gl:0}]));
- SLC.state.matches.forEach(m=>{const s=SLC.score(m.a,m.b);if(!s)return;const X=S[m.a],Y=S[m.b];if(!X||!Y)return;X.p++;Y.p++;X.gw+=s.a;X.gl+=s.b;Y.gw+=s.b;Y.gl+=s.a;if(s.a>s.b){X.w++;Y.l++}else{Y.w++;X.l++}});
+ SLC.state.matches.forEach(m=>{const s=SLC.score(m.id);if(!s)return;const X=S[m.a],Y=S[m.b];if(!X||!Y)return;X.p++;Y.p++;X.gw+=s.a;X.gl+=s.b;Y.gw+=s.b;Y.gl+=s.a;if(s.a>s.b){X.w++;Y.l++}else{Y.w++;X.l++}});
  return Object.values(S).sort((x,y)=>y.w-x.w||(y.gw-y.gl)-(x.gw-x.gl)||y.gw-x.gw)};
 SLC.subscribe=f=>{SLC.subs.push(f);return f};
 
@@ -66,14 +72,14 @@ const emit=()=>SLC.subs.forEach(f=>{try{f()}catch(e){}});
 
 // mutasi jadwal & tim
 SLC.setMatch=(i,f,v)=>{const m=SLC.state.matches[i];if(!m)return;m[f]=v};
-SLC.setScore=(a,b,side,v)=>{const k=a+'_'+b,r=SLC.state.results[k]=SLC.state.results[k]||{a:null,b:null};r[side]=v===''?null:+v;
+SLC.setScore=(k,side,v)=>{const r=SLC.state.results[k]=SLC.state.results[k]||{a:null,b:null};r[side]=v===''?null:+v;
  if(r.a==null&&r.b==null&&!r.shot)delete SLC.state.results[k]};
-SLC.addMatch=(a,b,week)=>{if(!a||!b||a===b)return;SLC.state.matches.push({a,b,week:Math.max(0,Math.floor(+week||0)),date:'',time:''})};
-SLC.removeMatch=i=>{const m=SLC.state.matches[i];if(!m)return;delete SLC.state.results[m.a+'_'+m.b];SLC.state.matches.splice(i,1)};
+SLC.addMatch=(a,b,week)=>{if(!a||!b||a===b)return;SLC.state.matches.push({id:crypto.randomUUID(),a,b,week:Math.max(0,Math.floor(+week||0)),date:'',time:''})};
+SLC.removeMatch=i=>{const m=SLC.state.matches[i];if(!m)return;delete SLC.state.results[m.id];SLC.state.matches.splice(i,1)};
 SLC.setTeam=(id,f,v)=>{const t=SLC.T[id];if(!t)return;t[f]=v};
 SLC.setPlayer=(tid,pi,f,v)=>{const p=(SLC.T[tid]||{players:[]}).players[pi];if(p)p[f]=v};
 SLC.setPlayerPhoto=(tid,pi,id)=>{const p=(SLC.T[tid]||{players:[]}).players[pi];if(p)p.photo=id||''};
-SLC.clearResult=(a,b)=>{delete SLC.state.results[a+'_'+b]};
+SLC.clearResult=id=>{delete SLC.state.results[id]};
 SLC.logoSrc=t=>{const v=(t&&t.logo)||'';return /^img\/[\w.-]+$/.test(v)?v:'/api/screenshots/'+encodeURIComponent(v)};
 SLC.photoSrc=p=>p&&p.photo?'/api/screenshots/'+encodeURIComponent(p.photo):'img/slc.webp';
 SLC.toggleCaptain=(tid,pi,on)=>{const p=(SLC.T[tid]||{players:[]}).players[pi];if(p)p.c=!!on};
@@ -129,9 +135,9 @@ SLC.save=async()=>{
  }catch{SLC.onStatus('error')}
  finally{SLC.busy=false}
 };
-SLC.shot=(a,b)=>SLC.raw(a,b).shot||'';
+SLC.shot=id=>SLC.raw(id).shot||'';
 SLC.shotUrl=id=>'/api/screenshots/'+encodeURIComponent(id);
-SLC.setShot=(a,b,id)=>{const k=a+'_'+b,r=SLC.state.results[k]=SLC.state.results[k]||{a:null,b:null};r.shot=id||null;
+SLC.setShot=(k,id)=>{if(!SLC.state.matches.some(m=>m.id===k))return;const r=SLC.state.results[k]=SLC.state.results[k]||{a:null,b:null};r.shot=id||null;
  if(!r.shot&&r.a==null&&r.b==null)delete SLC.state.results[k]};
 
 SLC.normalize=normalize;

@@ -6,7 +6,7 @@
 <title>SLC Admin</title>
 <link rel="stylesheet" href="ds/colors_and_type.css">
 <link rel="stylesheet" href="vendor/tom-select/tom-select.default.min.css">
-<link rel="stylesheet" href="app.css?v=team-search">
+<link rel="stylesheet" href="app.css?v=rematches">
 </head><body>
 <header class="hd"><div class="wrap hdin">
 <a class="brand" href="index.html"><img src="img/slc.webp" alt="SLC"><span>SLC Admin</span></a>
@@ -41,7 +41,7 @@
 </section>
 </main>
 
-<script src="shared.js"></script>
+<script src="shared.js?v=rematches"></script>
 <script src="vendor/tom-select/tom-select.complete.min.js"></script>
 <script src="team-select.js"></script>
 <script>
@@ -59,10 +59,10 @@ function gate(title,msg){$('gate').innerHTML=`<h1 class="d">${esc(title)}</h1><p
 const teamOptions=v=>SLC.teams().map(t=>`<option value="${esc(t.id)}"${t.id===v?' selected':''}>${esc(t.short)}</option>`).join('');
 function assertWi(){if(wi>=SLC.weekCount())wi=SLC.weekCount()-1}
 
-function sel(a,b,side,v){return `<select data-m="${a}_${b}" data-side="${side}" aria-label="Skor ${esc((SLC.T[side=='a'?a:b]).short)}"><option value="">-</option>${[0,1,2].map(n=>`<option value="${n}"${v===n?' selected':''}>${n}</option>`).join('')}</select>`}
+function sel(m,side,v){return `<select data-m="${m.id}" data-side="${side}" aria-label="Skor ${esc((SLC.T[m[side]]).short)}"><option value="">-</option>${[0,1,2].map(n=>`<option value="${n}"${v===n?' selected':''}>${n}</option>`).join('')}</select>`}
 
-function upl(a,b,d){if(!SLC.assets)return '<p class="warn">Upload screenshot belum tersedia di halaman ini.</p>';const id=SLC.shot(a,b);
- return `<div class="up"><button type="button" class="btn g sm" data-pick="f${d}">${id?'Ganti screenshot':'Upload screenshot'}</button><input class="vh" type="file" accept="image/*" id="f${d}" data-up="${a}_${b}" aria-label="Pilih screenshot hasil">${id?`<img class="th" src="${SLC.shotUrl(id)}" alt="Screenshot hasil"><button type="button" class="lnk" data-rm="${a}_${b}">Hapus</button>`:''}</div>`}
+function upl(m,d){if(!SLC.assets)return '<p class="warn">Upload screenshot belum tersedia di halaman ini.</p>';const id=SLC.shot(m.id);
+ return `<div class="up"><button type="button" class="btn g sm" data-pick="f${d}">${id?'Ganti screenshot':'Upload screenshot'}</button><input class="vh" type="file" accept="image/*" id="f${d}" data-up="${m.id}" aria-label="Pilih screenshot hasil">${id?`<img class="th" src="${SLC.shotUrl(id)}" alt="Screenshot hasil"><button type="button" class="lnk" data-rm="${m.id}">Hapus</button>`:''}</div>`}
 
 async function shrink(file){try{const bm=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/webp',.9))}catch(e){return file}}
 
@@ -127,7 +127,7 @@ function renderSchedule(){
  const day=$('day');
  for(const select of day.querySelectorAll('select[data-team-search]'))select.tomselect?.destroy();
  day.innerHTML=list.length?list.map(({m,i})=>{
-  const r=SLC.raw(m.a,m.b),both=Number.isInteger(r.a)&&Number.isInteger(r.b),bad=both&&!SLC.okScore(r);
+  const r=SLC.raw(m.id),both=Number.isInteger(r.a)&&Number.isInteger(r.b),bad=both&&!SLC.okScore(r);
   return `<div class="cut dc"><div class="in"><div class="match-fields">
    <label>Tanggal<input type="date" data-mi="${i}" data-mf="date" value="${esc(m.date||'')}"></label>
    <label>Jam<input type="time" data-mi="${i}" data-mf="time" value="${esc(m.time||'')}"></label>
@@ -135,8 +135,8 @@ function renderSchedule(){
    <label for="match-${i}-a">Tim A<select id="match-${i}-a" data-team-search data-mi="${i}" data-mt="a">${teamOptions(m.a)}</select></label>
    <label for="match-${i}-b">Tim B<select id="match-${i}-b" data-team-search data-mi="${i}" data-mt="b">${teamOptions(m.b)}</select></label>
   </div>
-  <div class="am"><div class="ar"><span class="tn"><img src="${SLC.logoSrc(SLC.T[m.a]||{})}" alt=""><span>${esc((SLC.T[m.a]||{}).short||m.a)}</span></span>${sel(m.a,m.b,'a',r.a)}<b>:</b>${sel(m.a,m.b,'b',r.b)}<span class="tn"><img src="${SLC.logoSrc(SLC.T[m.b]||{})}" alt=""><span>${esc((SLC.T[m.b]||{}).short||m.b)}</span></span></div>
-  ${upl(m.a,m.b,i)}
+  <div class="am"><div class="ar"><span class="tn"><img src="${SLC.logoSrc(SLC.T[m.a]||{})}" alt=""><span>${esc((SLC.T[m.a]||{}).short||m.a)}</span></span>${sel(m,'a',r.a)}<b>:</b>${sel(m,'b',r.b)}<span class="tn"><img src="${SLC.logoSrc(SLC.T[m.b]||{})}" alt=""><span>${esc((SLC.T[m.b]||{}).short||m.b)}</span></span></div>
+  ${upl(m,i)}
   ${bad?'<p class="warn">Skor belum sah untuk BO3. Pemenang harus punya 2 game.</p>':''}</div></div></div>`}).join('')
   :'<p class="note">Belum ada pertandingan di week ini.</p>';
  enableTeamSearch(day);
@@ -180,7 +180,7 @@ $('app').onclick=e=>{
  const p=e.target.closest('[data-pick]');
  if(p){$(p.dataset.pick).click();return}
  const r=e.target.closest('[data-rm]');
- if(r){const [a,b]=r.dataset.rm.split('_');SLC.setShot(a,b,null);render();SLC.save();return}
+ if(r){SLC.setShot(r.dataset.rm,null);render();SLC.save();return}
  const plr=e.target.closest('[data-plrm]');
  if(plr){const box=plr.closest('[data-team]');SLC.removePlayer(box.dataset.team,+plr.dataset.plrm);render();SLC.save();return}
  if(e.target.closest('[data-pladd]')){const box=e.target.closest('[data-team]');SLC.addPlayer(box.dataset.team);render();SLC.save();return}
@@ -188,7 +188,6 @@ $('app').onclick=e=>{
   const message=$('addMatchMessage');
   if(!A||!B){message.textContent='Pilih kedua tim.';return}
   if(A===B){message.textContent='Pilih dua tim yang berbeda.';return}
-  if(SLC.matches().some(m=>m.a===A&&m.b===B)){message.textContent='Jadwal untuk pasangan ini sudah ada.';return}
   for(const select of box.querySelectorAll('select[data-add]')){
    if(select.tomselect)select.tomselect.clear(true);
    else select.value='';
@@ -202,8 +201,8 @@ $('app').oninput=e=>{const el=e.target,box=e.target.closest('[data-team]');
 $('app').onchange=async e=>{const el=e.target;
  if(el===$('teamSelect')){activeTeam=el.value;renderTeams(false);return}
  if(el.type==='checkbox'&&el.dataset.cap!==undefined){const box=el.closest('[data-team]');SLC.toggleCaptain(box.dataset.team,+el.dataset.cap,el.checked);SLC.save();return}
- if(el.dataset.up){const f=el.files&&el.files[0];if(!f)return;const [a,b]=el.dataset.up.split('_');$('um').textContent='';SLC.onStatus('saving');
-  try{const blob=await shrink(f),res=await SLC.assets.upload(blob);SLC.setShot(a,b,res.id);render();SLC.save()}
+ if(el.dataset.up){const f=el.files&&el.files[0];if(!f)return;const matchId=el.dataset.up;$('um').textContent='';SLC.onStatus('saving');
+  try{const blob=await shrink(f),res=await SLC.assets.upload(blob);SLC.setShot(matchId,res.id);render();SLC.save()}
   catch(err){SLC.onStatus('error');$('um').textContent='Upload gagal. Coba gambar lain atau ulangi.'}return}
  if(el.dataset.logo){const f=el.files&&el.files[0];if(!f)return;$('um').textContent='';SLC.onStatus('saving');
   try{const res=await uploadAsset(el,f);SLC.setTeam(el.dataset.logo,'logo',res.id);render();SLC.save()}
@@ -213,16 +212,15 @@ $('app').onchange=async e=>{const el=e.target;
   catch(err){SLC.onStatus('error');$('um').textContent='Upload foto gagal.'}return}
  if(el.dataset.mt!==undefined){const i=+el.dataset.mi,m=SLC.matches()[i];if(!m)return;const v=el.value,other=el.dataset.mt==='a'?m.b:m.a;
   if(v===other){$('um').textContent='Tim yang sama tidak boleh di kedua sisi.';render();return}
-  if(SLC.matches().some((row,j)=>j!==i&&row.a===(el.dataset.mt==='a'?v:other)&&row.b===(el.dataset.mt==='b'?v:other))){$('um').textContent='Jadwal untuk pasangan ini sudah ada.';render();return}
   $('um').textContent='';
-  if(v!==m[el.dataset.mt])SLC.clearResult(m.a,m.b);
+  if(v!==m[el.dataset.mt])SLC.clearResult(m.id);
   SLC.setMatch(i,el.dataset.mt,v);render();SLC.save();return}
  if(el.dataset.mf!==undefined){SLC.setMatch(+el.dataset.mi,el.dataset.mf,el.value);SLC.save();return}
  if(el.dataset.tf||el.dataset.pf){
   if(el.dataset.tf){renderTeamOptions();renderSchedule()}
   SLC.save();return;
  }
- if(el.dataset.m){const [a,b]=el.dataset.m.split('_');SLC.setScore(a,b,el.dataset.side,el.value);render();SLC.save()}};
+ if(el.dataset.m){SLC.setScore(el.dataset.m,el.dataset.side,el.value);render();SLC.save()}};
 
 SLC.connect().then(()=>{
  $('gate').hidden=true;$('app').hidden=false;render();SLC.subscribe(render);
