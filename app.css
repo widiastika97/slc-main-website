@@ -264,3 +264,31 @@ dialog.wide{width:min(960px,96vw)}
  #schedulePanel #addBox .ar{display:flex;flex-wrap:wrap}
  #schedulePanel #addBox .ar select{min-width:0;width:auto;max-width:100%}
 }
+
+.match-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px 12px;align-items:end;padding:14px 16px;border-bottom:1px solid var(--soft)}
+.match-fields label,.add-match-fields label{display:grid;gap:5px;min-width:0;color:var(--mut);font-size:12px;font-weight:700}
+.match-fields input,.match-fields select{width:100%;min-width:0;padding:7px 9px;min-height:38px}
+.action-icon{display:inline-grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--mut);cursor:pointer}
+.action-icon:hover,.action-icon:focus-visible,.captain-toggle input:focus-visible+.action-icon{color:var(--fg);outline:1px solid currentColor;outline-offset:1px}
+.danger-icon:hover,.danger-icon:focus-visible{color:var(--bad)}
+.captain-toggle input:checked+.action-icon{color:var(--acc2);border-color:var(--acc2);background:var(--raise)}
+.captain-toggle input:checked+.action-icon svg{fill:currentColor}
+.roster-actions{gap:5px;flex-wrap:nowrap}
+.schedule-add{margin-top:24px}
+.add-match-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:6px 12px;align-items:end}
+.add-match-fields label{grid-row:1}
+.add-match-fields select,.add-match-fields .ts-wrapper,.add-match-fields button{grid-row:2;min-width:0}
+.add-match-fields button{min-height:38px}
+.add-match-fields .warn{grid-column:1/-1;margin:0}
+.add-match-fields .warn:empty{display:none}
+.add-match-fields .ts-control,.add-match-fields .focus .ts-control,.add-match-fields .input-active .ts-control{min-height:38px;background:var(--surface);border:1px solid var(--line);box-shadow:none;align-items:center}
+.add-match-fields .ts-control,.add-match-fields .ts-control input{color:var(--fg);font:700 14px var(--font)}
+.add-match-fields .ts-control input::placeholder{color:var(--mut);opacity:1}
+body>.ts-dropdown{background:var(--surface);border-color:var(--line);color:var(--fg);z-index:20}
+body>.ts-dropdown .active{background:var(--raise);color:var(--fg)}
+body>.ts-dropdown .no-results{color:var(--mut)}
+@media(max-width:550px){
+ .match-fields{gap:8px;padding:12px}
+ .add-match-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .add-match-fields button{grid-row:3;grid-column:1/-1;justify-self:start}
+}
