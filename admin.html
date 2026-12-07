@@ -18,51 +18,105 @@
 <section id="app" class="sec" hidden>
  <p class="eyebrow">Panel editor</p>
  <h2 class="d">Jadwal &amp; skor</h2>
- <p class="sub">Isi tanggal, jam, dan skor tiap pertandingan. Setiap perubahan tersimpan otomatis dan langsung tampil di situs untuk semua orang.</p>
+ <p class="sub">Edit tim, kelola jadwal pertandingan, isi tanggal, jam, dan skor. Setiap perubahan tersimpan otomatis dan langsung tampil di situs untuk semua orang.</p>
  <div class="prog"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><span class="sv" id="sv" data-s="idle">Siap</span><span class="mut" id="pt"></span></div><div class="bar"><i id="pb" style="width:0"></i></div></div>
- <div class="wk" id="wk"></div>
  <p class="warn" id="um"></p>
+
+ <div class="cut nm"><div class="in"><div class="af"><b class="dthdr">Tim</b><span class="mut">Ubah nama, tag, dan pemain.</span></div><div class="am" id="teamsBox"></div></div></div>
+
+ <h2 class="d mgt">Jadwal</h2>
+ <div class="wk" id="wk"></div>
  <div class="days" id="day"></div>
+ <div class="cut nm"><div class="in am" id="addBox"></div></div>
  <p class="note">Skor BO3 yang sah: 2-0, 2-1, 1-2, atau 0-2. Skor lain tidak dihitung di klasemen.</p>
 </section>
 </main>
 
 <script src="shared.js"></script>
 <script>
-const {TEAMS,T,weeks,esc}=SLC;
 let wi=0;
 const $=id=>document.getElementById(id);
+const esc=s=>SLC.esc(s);
 const label={idle:'Siap',saving:'Menyimpan',saved:'Tersimpan',error:'Gagal menyimpan'};
 SLC.onStatus=s=>{$('sv').dataset.s=s;$('sv').textContent=label[s]||s};
 
 function gate(title,msg){$('gate').innerHTML=`<h1 class="d">${esc(title)}</h1><p>${msg}</p><p><a class="btn" href="index.html">Kembali ke situs</a></p>`;$('gate').hidden=false;$('app').hidden=true}
 
-function sel(x,y,side,v){return `<select data-m="${x}_${y}" data-side="${side}" aria-label="Skor ${esc(T[side=='a'?x:y].short)}"><option value="">-</option>${[0,1,2].map(n=>`<option value="${n}"${v===n?' selected':''}>${n}</option>`).join('')}</select>`}
+const teamOptions=v=>SLC.teams().map(t=>`<option value="${esc(t.id)}"${t.id===v?' selected':''}>${esc(t.short)}</option>`).join('');
+function assertWi(){if(wi>=SLC.weekCount())wi=SLC.weekCount()-1}
 
-function upl(x,y,d){if(!SLC.assets)return '<p class="warn">Upload screenshot belum tersedia di halaman ini.</p>';const id=SLC.shot(x,y);
- return `<div class="up"><button type="button" class="btn g sm" data-pick="f${d}">${id?'Ganti screenshot':'Upload screenshot'}</button><input class="vh" type="file" accept="image/*" id="f${d}" data-up="${x}_${y}" aria-label="Pilih screenshot hasil">${id?`<img class="th" src="${SLC.shotUrl(id)}" alt="Screenshot hasil"><button type="button" class="lnk" data-rm="${x}_${y}">Hapus</button>`:''}</div>`}
-async function shrink(file){try{const bm=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/webp',.85))}catch(e){return file}}
-function render(){
- const done=SLC.doneCount(),all=SLC.all().length;
- $('pt').textContent=`${done} dari ${all} pertandingan selesai`;$('pb').style.width=(done/all*100)+'%';
- $('wk').innerHTML=weeks.map((_,k)=>`<button class="wp" aria-pressed="${k==wi}" data-i="${k}"><span>Week ${k+1}</span><i></i></button>`).join('');
- $('day').innerHTML=weeks[wi].map(([x,y],i)=>{const d=wi*4+i,D=SLC.state.days[d]||{},r=SLC.raw(x,y),both=Number.isInteger(r.a)&&Number.isInteger(r.b),bad=both&&!SLC.okScore(r);
-  return `<div class="cut dc"><div class="in"><div class="af"><label>Tanggal <input type="date" data-d="${d}" data-f="date" value="${esc(D.date||'')}" aria-label="Tanggal hari ${i+1}"></label><label>Jam <input type="time" data-d="${d}" data-f="time" value="${esc(D.time||'')}" aria-label="Jam hari ${i+1}"></label></div>
-  <div class="am"><div class="ar"><span class="tn"><img src="${T[x].logo}" alt=""><span>${esc(T[x].short)}</span></span>${sel(x,y,'a',r.a)}<b>:</b>${sel(x,y,'b',r.b)}<span class="tn"><img src="${T[y].logo}" alt=""><span>${esc(T[y].short)}</span></span></div>
-  ${upl(x,y,d)}
-  ${bad?'<p class="warn">Skor belum sah untuk BO3. Pemenang harus punya 2 game.</p>':''}</div></div></div>`}).join('')}
+function sel(a,b,side,v){return `<select data-m="${a}_${b}" data-side="${side}" aria-label="Skor ${esc((SLC.T[side=='a'?a:b]).short)}"><option value="">-</option>${[0,1,2].map(n=>`<option value="${n}"${v===n?' selected':''}>${n}</option>`).join('')}</select>`}
 
-$('wk').onclick=e=>{const b=e.target.closest('.wp');if(b){wi=+b.dataset.i;render()}};
-$('day').onclick=e=>{const p=e.target.closest('[data-pick]');if(p){$(p.dataset.pick).click();return}
- const r=e.target.closest('[data-rm]');if(r){const [x,y]=r.dataset.rm.split('_'),old=SLC.shot(x,y);SLC.setShot(x,y,null);render();SLC.save();if(old&&SLC.assets)SLC.assets.delete(old).catch(()=>{})}};
-$('day').onchange=async e=>{const el=e.target;
- if(el.dataset.up){const f=el.files&&el.files[0];if(!f)return;const [x,y]=el.dataset.up.split('_');$('um').textContent='';SLC.onStatus('saving');
-  try{const blob=await shrink(f),res=await SLC.assets.upload(blob),old=SLC.shot(x,y);SLC.setShot(x,y,res.id);render();SLC.save();if(old)SLC.assets.delete(old).catch(()=>{})}
+function upl(a,b,d){if(!SLC.assets)return '<p class="warn">Upload screenshot belum tersedia di halaman ini.</p>';const id=SLC.shot(a,b);
+ return `<div class="up"><button type="button" class="btn g sm" data-pick="f${d}">${id?'Ganti screenshot':'Upload screenshot'}</button><input class="vh" type="file" accept="image/*" id="f${d}" data-up="${a}_${b}" aria-label="Pilih screenshot hasil">${id?`<img class="th" src="${SLC.shotUrl(id)}" alt="Screenshot hasil"><button type="button" class="lnk" data-rm="${a}_${b}">Hapus</button>`:''}</div>`}
+
+async function shrink(file){try{const bm=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/webp',.9))}catch(e){return file}}
+
+async function uploadAsset(el,file){if(!SLC.assets)throw new Error('no-assets');const blob=await shrink(file);return await SLC.assets.upload(blob)}
+
+function renderTeams(){
+ $('teamsBox').innerHTML=SLC.teams().map(t=>`<div class="cut dc" data-team="${esc(t.id)}"><div class="in">
+  <div class="af"><img src="${SLC.logoSrc(t)}" alt="" class="lgimg"><input type="text" data-tf="name" value="${esc(t.name)}" aria-label="Nama ${esc(t.short)}" placeholder="Nama tim"><input type="text" data-tf="short" value="${esc(t.short)}" aria-label="Singkatan ${esc(t.short)}" placeholder="Singkatan" class="shortin">
+  ${SLC.assets?`<span class="up mgla"><button type="button" class="btn g sm" data-pick="lg-${esc(t.id)}">Ganti logo</button><input class="vh" type="file" accept="image/*" id="lg-${esc(t.id)}" data-logo="${esc(t.id)}" aria-label="Pilih logo ${esc(t.short)}"></span>`:''}</div>
+  <div class="am"><label class="full">Tag <input type="text" data-tf="tag" value="${esc(t.tag)}" aria-label="Tag ${esc(t.short)}"></label>
+  <div class="prow"><span class="dthdr mut">Pemain</span>
+  ${t.players.map((p,pi)=>`<div class="pline">${SLC.assets?`<img class="pth" src="${SLC.photoSrc(p)}" alt="Foto ${esc(p.nick)}"><button type="button" class="lnk" data-pick="ph-${esc(t.id)}-${pi}">${p.photo?'Ganti foto':'+ Foto'}</button><input class="vh" type="file" accept="image/*" id="ph-${esc(t.id)}-${pi}" data-photo="${esc(t.id)}_${pi}" aria-label="Pilih foto pemain">`:`<img class="pth" src="${SLC.photoSrc(p)}" alt="">`}<span class="pin"><input type="text" data-pi="${pi}" data-pf="nick" value="${esc(p.nick)}" aria-label="Nickname" placeholder="Nickname"><input type="text" data-pi="${pi}" data-pf="name" value="${esc(p.name)}" aria-label="Nama" placeholder="Nama"></span><input type="text" data-pi="${pi}" data-pf="pos" value="${esc(p.pos)}" aria-label="Posisi/Lane" placeholder="Posisi"><label class="capl"><input type="checkbox" data-cap="${pi}"${p.c?' checked':''}> Kapten</label><button type="button" class="lnk" data-plrm="${pi}">Hapus</button></div>`).join('')}
+  <button type="button" class="btn g sm" data-pladd="1">+ Tambah pemain</button></div>
+  </div></div></div>`).join('')}
+
+function renderSchedule(){
+ assertWi();
+ const done=SLC.doneCount(),all=SLC.matches().length;
+ $('pt').textContent=`${done} dari ${all} pertandingan selesai`;$('pb').style.width=(all?done/all*100:0)+'%';
+ $('wk').innerHTML=Array.from({length:SLC.weekCount()},(_,k)=>`<button class="wp" aria-pressed="${k==wi}" data-i="${k}"><span>Week ${k+1}</span><i></i></button>`).join('');
+ const list=SLC.matchesOf(wi);
+ $('day').innerHTML=list.length?list.map(({m,i})=>{
+  const r=SLC.raw(m.a,m.b),both=Number.isInteger(r.a)&&Number.isInteger(r.b),bad=both&&!SLC.okScore(r);
+  return `<div class="cut dc"><div class="in"><div class="af"><label>Tanggal <input type="date" data-mi="${i}" data-mf="date" value="${esc(m.date||'')}" aria-label="Tanggal"></label><label>Jam <input type="time" data-mi="${i}" data-mf="time" value="${esc(m.time||'')}" aria-label="Jam"></label>
+  <label class="mgla">Tim A <select data-mi="${i}" data-mt="a">${teamOptions(m.a)}</select></label><label>Tim B <select data-mi="${i}" data-mt="b">${teamOptions(m.b)}</select></label><button type="button" class="lnk" data-mrm="${i}">Hapus jadwal</button></div>
+  <div class="am"><div class="ar"><span class="tn"><img src="${SLC.logoSrc(SLC.T[m.a]||{})}" alt=""><span>${esc((SLC.T[m.a]||{}).short||m.a)}</span></span>${sel(m.a,m.b,'a',r.a)}<b>:</b>${sel(m.a,m.b,'b',r.b)}<span class="tn"><img src="${SLC.logoSrc(SLC.T[m.b]||{})}" alt=""><span>${esc((SLC.T[m.b]||{}).short||m.b)}</span></span></div>
+  ${upl(m.a,m.b,i)}
+  ${bad?'<p class="warn">Skor belum sah untuk BO3. Pemenang harus punya 2 game.</p>':''}</div></div></div>`}).join('')
+  :'<p class="note">Belum ada pertandingan di week ini.</p>';
+ $('addBox').innerHTML=`<div class="ar"><span class="tn"><select data-add="a">${teamOptions()}</select></span><b>VS</b><span class="tn"><select data-add="b">${teamOptions()}</select></span><button type="button" class="btn sm" data-addgo="1">Tambah jadwal</button></div>`}
+
+function render(){renderTeams();renderSchedule()}
+
+$('wk').onclick=e=>{const b=e.target.closest('.wp');if(b){wi=+b.dataset.i;renderSchedule()}};
+$('app').onclick=e=>{
+ const rm=e.target.closest('[data-mrm]');
+ if(rm){SLC.removeMatch(+rm.dataset.mrm);render();SLC.save();return}
+ const p=e.target.closest('[data-pick]');
+ if(p){$(p.dataset.pick).click();return}
+ const r=e.target.closest('[data-rm]');
+ if(r){const [a,b]=r.dataset.rm.split('_'),old=SLC.shot(a,b);SLC.setShot(a,b,null);render();SLC.save();if(old&&SLC.assets)SLC.assets.delete(old).catch(()=>{});return}
+ const plr=e.target.closest('[data-plrm]');
+ if(plr){const box=plr.closest('[data-team]');SLC.removePlayer(box.dataset.team,+plr.dataset.plrm);render();SLC.save();return}
+ if(e.target.closest('[data-pladd]')){const box=e.target.closest('[data-team]');SLC.addPlayer(box.dataset.team);render();SLC.save();return}
+ if(e.target.closest('[data-addgo]')){const box=$('addBox'),A=box.querySelector('[data-add=a]').value,B=box.querySelector('[data-add=b]').value;
+  if(A===B){$('um').textContent='Pilih dua tim yang berbeda.';return}
+  $('um').textContent='';SLC.addMatch(A,B,wi);render();SLC.save()}};
+$('app').oninput=e=>{const el=e.target,box=e.target.closest('[data-team]');
+ if(el.dataset.tf&&box)SLC.setTeam(box.dataset.team,el.dataset.tf,el.value);
+ else if(el.dataset.pf&&box)SLC.setPlayer(box.dataset.team,+el.dataset.pi,el.dataset.pf,el.value)};
+$('app').onchange=async e=>{const el=e.target;
+ if(el.type==='checkbox'&&el.dataset.cap!==undefined){const box=el.closest('[data-team]');SLC.toggleCaptain(box.dataset.team,+el.dataset.cap,el.checked);SLC.save();return}
+ if(el.dataset.up){const f=el.files&&el.files[0];if(!f)return;const [a,b]=el.dataset.up.split('_');$('um').textContent='';SLC.onStatus('saving');
+  try{const blob=await shrink(f),res=await SLC.assets.upload(blob),old=SLC.shot(a,b);SLC.setShot(a,b,res.id);render();SLC.save();if(old)SLC.assets.delete(old).catch(()=>{})}
   catch(err){SLC.onStatus('error');$('um').textContent='Upload gagal. Coba gambar lain atau ulangi.'}return}
- if(el.dataset.d!==undefined)SLC.setDay(el.dataset.d,el.dataset.f,el.value);
- else if(el.dataset.m){const [x,y]=el.dataset.m.split('_');SLC.setScore(x,y,el.dataset.side,el.value)}
- else return;
- render();SLC.save()};
+ if(el.dataset.logo){const f=el.files&&el.files[0];if(!f)return;$('um').textContent='';SLC.onStatus('saving');
+  try{const res=await uploadAsset(el,f),old=SLC.T[el.dataset.logo].logo;SLC.setTeam(el.dataset.logo,'logo',res.id);render();SLC.save();if(old&&!/^(https?:|\/|img\/)/.test(old))SLC.assets.delete(old).catch(()=>{})}
+  catch(err){SLC.onStatus('error');$('um').textContent='Upload logo gagal.'}return}
+ if(el.dataset.photo){const [tid,pi]=el.dataset.photo.split('_');const f=el.files&&el.files[0];if(!f)return;$('um').textContent='';SLC.onStatus('saving');
+  try{const res=await uploadAsset(el,f),p=SLC.T[tid].players[+pi];const old=p.photo;SLC.setPlayerPhoto(tid,pi,res.id);render();SLC.save();if(old)SLC.assets.delete(old).catch(()=>{})}
+  catch(err){SLC.onStatus('error');$('um').textContent='Upload foto gagal.'}return}
+ if(el.dataset.mt!==undefined){const i=+el.dataset.mi,m=SLC.matches()[i];if(!m)return;const v=el.value,other=el.dataset.mt==='a'?m.b:m.a;
+  if(v===other){$('um').textContent='Tim yang sama tidak boleh di kedua sisi.';render();return}
+  $('um').textContent='';
+  if(v!==m[el.dataset.mt])SLC.clearResult(m.a,m.b);
+  SLC.setMatch(i,el.dataset.mt,v);render();SLC.save();return}
+ if(el.dataset.mf!==undefined){SLC.setMatch(+el.dataset.mi,el.dataset.mf,el.value);SLC.save();return}
+ if(el.dataset.m){const [a,b]=el.dataset.m.split('_');SLC.setScore(a,b,el.dataset.side,el.value);render();SLC.save()}};
 
 SLC.connect().then(r=>{
  if(!r.db){gate('Penyimpanan tidak tersedia','Halaman ini belum bisa terhubung ke data turnamen. Buka tautan situs dari akun Claude kamu, lalu pilih menu Admin dari sana.');return}
