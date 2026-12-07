@@ -234,3 +234,33 @@ dialog.wide{width:min(960px,96vw)}
 .mc .t{font-size:16px;font-weight:700;letter-spacing:.06em;color:var(--acc2)}
 .mc .dtl{margin-top:0}
 @media(max-width:420px){.mt .tm{width:60px}.mt .tm img{width:46px;height:46px}.mt .n{font-size:40px}.mc{min-width:70px}}
+
+.editor-title{font-size:clamp(34px,6vw,64px);margin:0 0 18px}
+.editor-menu{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.editor-tab{padding:8px 16px;min-height:40px;border:1px solid var(--line);background:var(--surface);color:var(--mut);font:700 .875rem var(--font);cursor:pointer}
+.editor-tab[aria-pressed=true]{border-color:var(--acc);color:var(--fg);background:var(--raise)}
+.team-editor{padding:clamp(12px,2vw,24px)}
+.team-picker{display:flex;align-items:center;gap:12px;width:fit-content;margin-bottom:16px;font-weight:700}
+.team-picker select{min-width:12ch;max-width:100%;padding:6px 10px}
+.team-fields{display:grid;grid-template-columns:auto minmax(0,1.2fr) minmax(0,.6fr) minmax(0,1.5fr);gap:10px;align-items:end;padding-bottom:16px;border-bottom:1px solid var(--soft)}
+.team-logo,.roster-actions{display:flex;align-items:center;gap:10px}
+.team-logo img,.photo-button img{object-fit:contain}
+.team-fields label,.roster-row>label{display:grid;gap:4px;min-width:0;color:var(--mut);font-size:.875rem}
+.team-fields input,.roster-row input[type=text]{width:100%}
+.roster-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:14px 0 8px}
+.roster-heading h2{margin:0;font-size:1rem}
+.roster{display:grid;gap:6px}
+.roster-row{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,.65fr) auto;align-items:end;gap:8px;padding:8px 10px;border:1px solid var(--soft)}
+.photo-button{display:flex;align-items:center;gap:6px;background:transparent;border:0;color:var(--acc2);font:inherit;padding:3px;cursor:pointer}
+.roster-actions{min-height:36px;font-size:.875rem}
+.roster-actions label{display:flex;align-items:center;gap:5px;white-space:nowrap}
+@media(max-width:760px){
+ .team-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .team-logo{grid-column:1/-1}
+ .team-fields label:last-child{grid-column:1/-1}
+ .roster-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .roster-photo{grid-column:1/-1}
+ .roster-actions{flex-wrap:wrap;justify-content:flex-end}
+ #schedulePanel #addBox .ar{display:flex;flex-wrap:wrap}
+ #schedulePanel #addBox .ar select{min-width:0;width:auto;max-width:100%}
+}

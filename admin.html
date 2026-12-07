@@ -16,25 +16,34 @@
 <div class="gate" id="gate"><h1 class="d">Memuat</h1><p>Menyiapkan data turnamen.</p></div>
 
 <section id="app" class="sec" hidden>
- <p class="eyebrow">Panel editor</p>
- <h2 class="d">Jadwal &amp; skor</h2>
- <p class="sub">Edit tim, kelola jadwal pertandingan, isi tanggal, jam, dan skor. Setiap perubahan tersimpan otomatis dan langsung tampil di situs untuk semua orang.</p>
- <div class="prog"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><span class="sv" id="sv" data-s="idle">Siap</span><span class="mut" id="pt"></span></div><div class="bar"><i id="pb" style="width:0"></i></div></div>
+ <h1 class="d editor-title">Kelola turnamen</h1>
+ <div class="editor-menu" role="group" aria-label="Menu editor">
+  <button type="button" class="editor-tab" data-panel="teamPanel" aria-controls="teamPanel" aria-pressed="true">Setup Tim</button>
+  <button type="button" class="editor-tab" data-panel="schedulePanel" aria-controls="schedulePanel" aria-pressed="false">Jadwal &amp; Skor</button>
+ </div>
+ <div class="prog"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><span class="sv" id="sv" role="status" data-s="idle">Siap</span><span class="mut" id="pt"></span></div><div class="bar"><i id="pb" style="width:0"></i></div></div>
  <p class="warn" id="um"></p>
 
- <div class="cut nm"><div class="in"><div class="af"><b class="dthdr">Tim</b><span class="mut">Ubah nama, tag, dan pemain.</span></div><div class="am" id="teamsBox"></div></div></div>
+ <div id="teamPanel">
+  <div class="cut nm"><div class="in team-editor">
+   <label class="team-picker" for="teamSelect">Pilih tim <select id="teamSelect"></select></label>
+   <div id="teamsBox"></div>
+  </div></div>
+ </div>
 
- <h2 class="d mgt">Jadwal</h2>
+ <div id="schedulePanel" hidden>
  <div class="wk" id="wk"></div>
  <div class="days" id="day"></div>
  <div class="cut nm"><div class="in am" id="addBox"></div></div>
  <p class="note">Skor BO3 yang sah: 2-0, 2-1, 1-2, atau 0-2. Skor lain tidak dihitung di klasemen.</p>
+ </div>
 </section>
 </main>
 
 <script src="shared.js"></script>
 <script>
 let wi=0;
+let activeTeam;
 const $=id=>document.getElementById(id);
 const esc=s=>SLC.esc(s);
 const label={idle:'Siap',saving:'Menyimpan',saved:'Tersimpan',error:'Gagal menyimpan',conflict:'Data diubah dari sesi lain. Muat ulang sebelum menyimpan.'};
@@ -54,15 +63,49 @@ async function shrink(file){try{const bm=await createImageBitmap(file);const k=M
 
 async function uploadAsset(el,file){if(!SLC.assets)throw new Error('no-assets');const blob=await shrink(file);return await SLC.assets.upload(blob)}
 
+function renderTeamOptions(){
+ activeTeam=SLC.T[activeTeam]?.id||SLC.teams()[0]?.id;
+ $('teamSelect').innerHTML=SLC.teams().map(t=>`<option value="${esc(t.id)}"${t.id===activeTeam?' selected':''}>${esc(t.name||t.short||t.id)}</option>`).join('');
+}
+
 function renderTeams(){
- $('teamsBox').innerHTML=SLC.teams().map(t=>`<div class="cut dc" data-team="${esc(t.id)}"><div class="in">
-  <div class="af"><img src="${SLC.logoSrc(t)}" alt="" class="lgimg"><input type="text" data-tf="name" value="${esc(t.name)}" aria-label="Nama ${esc(t.short)}" placeholder="Nama tim"><input type="text" data-tf="short" value="${esc(t.short)}" aria-label="Singkatan ${esc(t.short)}" placeholder="Singkatan" class="shortin">
-  ${SLC.assets?`<span class="up mgla"><button type="button" class="btn g sm" data-pick="lg-${esc(t.id)}">Ganti logo</button><input class="vh" type="file" accept="image/*" id="lg-${esc(t.id)}" data-logo="${esc(t.id)}" aria-label="Pilih logo ${esc(t.short)}"></span>`:''}</div>
-  <div class="am"><label class="full">Tag <input type="text" data-tf="tag" value="${esc(t.tag)}" aria-label="Tag ${esc(t.short)}"></label>
-  <div class="prow"><span class="dthdr mut">Pemain</span>
-  ${t.players.map((p,pi)=>`<div class="pline">${SLC.assets?`<img class="pth" src="${SLC.photoSrc(p)}" alt="Foto ${esc(p.nick)}"><button type="button" class="lnk" data-pick="ph-${esc(t.id)}-${pi}">${p.photo?'Ganti foto':'+ Foto'}</button><input class="vh" type="file" accept="image/*" id="ph-${esc(t.id)}-${pi}" data-photo="${esc(t.id)}_${pi}" aria-label="Pilih foto pemain">`:`<img class="pth" src="${SLC.photoSrc(p)}" alt="">`}<span class="pin"><input type="text" data-pi="${pi}" data-pf="nick" value="${esc(p.nick)}" aria-label="Nickname" placeholder="Nickname"><input type="text" data-pi="${pi}" data-pf="name" value="${esc(p.name)}" aria-label="Nama" placeholder="Nama"></span><input type="text" data-pi="${pi}" data-pf="pos" value="${esc(p.pos)}" aria-label="Posisi/Lane" placeholder="Posisi"><label class="capl"><input type="checkbox" data-cap="${pi}"${p.c?' checked':''}> Kapten</label><button type="button" class="lnk" data-plrm="${pi}">Hapus</button></div>`).join('')}
-  <button type="button" class="btn g sm" data-pladd="1">+ Tambah pemain</button></div>
-  </div></div></div>`).join('')}
+ renderTeamOptions();
+ const t=SLC.T[activeTeam];
+ if(!t){$('teamsBox').innerHTML='';return}
+ const id=esc(t.id);
+ $('teamsBox').innerHTML=`<div data-team="${id}">
+  <div class="team-fields">
+   <div class="team-logo">
+    <img src="${SLC.logoSrc(t)}" alt="" width="44" height="44">
+    <button type="button" class="btn g sm" data-pick="teamLogo">Ganti logo</button>
+    <input class="vh" type="file" accept="image/*" id="teamLogo" data-logo="${id}" aria-label="Pilih logo tim">
+   </div>
+   <label>Nama tim<input type="text" data-tf="name" maxlength="200" value="${esc(t.name)}"></label>
+   <label>Singkatan<input type="text" data-tf="short" maxlength="200" value="${esc(t.short)}"></label>
+   <label>Tag<input type="text" data-tf="tag" maxlength="200" value="${esc(t.tag)}"></label>
+  </div>
+  <div class="roster-heading"><h2>Pemain <span class="mut">(${t.players.length})</span></h2>
+   <button type="button" class="btn g sm" data-pladd="1">Tambah pemain</button>
+  </div>
+  <div class="roster">
+   ${t.players.map((p,i)=>`<div class="roster-row">
+    <div class="roster-photo">
+     <button type="button" class="photo-button" data-pick="playerPhoto-${i}" aria-label="${p.photo?'Ganti':'Tambah'} foto pemain ${i+1}">
+      <img src="${SLC.photoSrc(p)}" alt="" width="34" height="34"><span>Foto</span>
+     </button>
+     <input class="vh" type="file" accept="image/*" id="playerPhoto-${i}" data-photo="${id}_${i}" aria-label="Pilih foto pemain ${i+1}">
+    </div>
+    <label>Nickname<input type="text" maxlength="200" data-pi="${i}" data-pf="nick" value="${esc(p.nick)}"></label>
+    <label>Nama<input type="text" maxlength="200" data-pi="${i}" data-pf="name" value="${esc(p.name)}"></label>
+    <label>Posisi<input type="text" maxlength="200" data-pi="${i}" data-pf="pos" value="${esc(p.pos)}"></label>
+    <div class="roster-actions">
+     <label><input type="checkbox" data-cap="${i}"${p.c?' checked':''}> Kapten</label>
+     <button type="button" class="lnk" data-plrm="${i}" aria-label="Hapus pemain ${i+1}">Hapus</button>
+    </div>
+   </div>`).join('')}
+  </div>
+ </div>`;
+}
 
 function renderSchedule(){
  assertWi();
@@ -84,6 +127,16 @@ function render(){renderTeams();renderSchedule()}
 
 $('wk').onclick=e=>{const b=e.target.closest('.wp');if(b){wi=+b.dataset.i;renderSchedule()}};
 $('app').onclick=e=>{
+ const menu=e.target.closest('button[data-panel]');
+ if(menu){
+  for(const button of $('app').querySelectorAll('button[data-panel]')){
+   const selected=button===menu;
+   button.setAttribute('aria-pressed',selected);
+   $(button.dataset.panel).hidden=!selected;
+  }
+  $('um').textContent='';
+  return;
+ }
  const rm=e.target.closest('[data-mrm]');
  if(rm){SLC.removeMatch(+rm.dataset.mrm);render();SLC.save();return}
  const p=e.target.closest('[data-pick]');
@@ -101,6 +154,7 @@ $('app').oninput=e=>{const el=e.target,box=e.target.closest('[data-team]');
  if(el.dataset.tf&&box)SLC.setTeam(box.dataset.team,el.dataset.tf,el.value);
  else if(el.dataset.pf&&box)SLC.setPlayer(box.dataset.team,+el.dataset.pi,el.dataset.pf,el.value)};
 $('app').onchange=async e=>{const el=e.target;
+ if(el===$('teamSelect')){activeTeam=el.value;renderTeams();return}
  if(el.type==='checkbox'&&el.dataset.cap!==undefined){const box=el.closest('[data-team]');SLC.toggleCaptain(box.dataset.team,+el.dataset.cap,el.checked);SLC.save();return}
  if(el.dataset.up){const f=el.files&&el.files[0];if(!f)return;const [a,b]=el.dataset.up.split('_');$('um').textContent='';SLC.onStatus('saving');
   try{const blob=await shrink(f),res=await SLC.assets.upload(blob);SLC.setShot(a,b,res.id);render();SLC.save()}
@@ -118,7 +172,10 @@ $('app').onchange=async e=>{const el=e.target;
   if(v!==m[el.dataset.mt])SLC.clearResult(m.a,m.b);
   SLC.setMatch(i,el.dataset.mt,v);render();SLC.save();return}
  if(el.dataset.mf!==undefined){SLC.setMatch(+el.dataset.mi,el.dataset.mf,el.value);SLC.save();return}
- if(el.dataset.tf||el.dataset.pf){render();SLC.save();return}
+ if(el.dataset.tf||el.dataset.pf){
+  if(el.dataset.tf){renderTeamOptions();renderSchedule()}
+  SLC.save();return;
+ }
  if(el.dataset.m){const [a,b]=el.dataset.m.split('_');SLC.setScore(a,b,el.dataset.side,el.value);render();SLC.save()}};
 
 SLC.connect().then(()=>{
