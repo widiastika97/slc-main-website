@@ -39,7 +39,7 @@ function gate(title,msg){$('gate').innerHTML=`<h1 class="d">${esc(title)}</h1><p
 
 function sel(x,y,side,v){return `<select data-m="${x}_${y}" data-side="${side}" aria-label="Skor ${esc(T[side=='a'?x:y].short)}"><option value="">-</option>${[0,1,2].map(n=>`<option value="${n}"${v===n?' selected':''}>${n}</option>`).join('')}</select>`}
 
-function upl(x,y,d){if(!SLC.assets)return '<p class="warn">Upload screenshot belum tersedia di halaman ini.</p>';const id=SLC.shot(x,y);
+function upl(x,y,d){const id=SLC.shot(x,y);
  return `<div class="up"><button type="button" class="btn g sm" data-pick="f${d}">${id?'Ganti screenshot':'Upload screenshot'}</button><input class="vh" type="file" accept="image/*" id="f${d}" data-up="${x}_${y}" aria-label="Pilih screenshot hasil">${id?`<img class="th" src="${SLC.shotUrl(id)}" alt="Screenshot hasil"><button type="button" class="lnk" data-rm="${x}_${y}">Hapus</button>`:''}</div>`}
 async function shrink(file){try{const bm=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/webp',.85))}catch(e){return file}}
 function render(){
@@ -53,20 +53,34 @@ function render(){
   ${bad?'<p class="warn">Skor belum sah untuk BO3. Pemenang harus punya 2 game.</p>':''}</div></div></div>`}).join('')}
 
 $('wk').onclick=e=>{const b=e.target.closest('.wp');if(b){wi=+b.dataset.i;render()}};
-$('day').onclick=e=>{const p=e.target.closest('[data-pick]');if(p){$(p.dataset.pick).click();return}
- const r=e.target.closest('[data-rm]');if(r){const [x,y]=r.dataset.rm.split('_'),old=SLC.shot(x,y);SLC.setShot(x,y,null);render();SLC.save();if(old&&SLC.assets)SLC.assets.delete(old).catch(()=>{})}};
-$('day').onchange=async e=>{const el=e.target;
- if(el.dataset.up){const f=el.files&&el.files[0];if(!f)return;const [x,y]=el.dataset.up.split('_');$('um').textContent='';SLC.onStatus('saving');
-  try{const blob=await shrink(f),res=await SLC.assets.upload(blob),old=SLC.shot(x,y);SLC.setShot(x,y,res.id);render();SLC.save();if(old)SLC.assets.delete(old).catch(()=>{})}
-  catch(err){SLC.onStatus('error');$('um').textContent='Upload gagal. Coba gambar lain atau ulangi.'}return}
- if(el.dataset.d!==undefined)SLC.setDay(el.dataset.d,el.dataset.f,el.value);
- else if(el.dataset.m){const [x,y]=el.dataset.m.split('_');SLC.setScore(x,y,el.dataset.side,el.value)}
- else return;
- render();SLC.save()};
+$('day').onclick=e=>{
+ const p=e.target.closest('[data-pick]');
+ if(p){$(p.dataset.pick).click();return}
+ const r=e.target.closest('[data-rm]');
+ if(r) SLC.write('screenshots/'+r.dataset.rm,'DELETE').catch(()=>{});
+};
+$('day').onchange=async e=>{
+ const el=e.target;
+ if(el.dataset.up){
+  const file=el.files?.[0];
+  if(!file)return;
+  $('um').textContent='';
+  SLC.onStatus('saving');
+  try{
+   const blob=await shrink(file);
+   await SLC.write('screenshots/'+el.dataset.up,'PUT',blob,blob.type);
+  }catch{
+   SLC.onStatus('error');
+   $('um').textContent='Upload gagal. Coba gambar lain atau ulangi.';
+  }
+ }else if(el.dataset.d!==undefined){
+  SLC.update('days',Number(el.dataset.d),el.dataset.f,el.value).catch(()=>{});
+ }else if(el.dataset.m){
+  SLC.update('results',el.dataset.m,el.dataset.side,el.value===''?null:Number(el.value)).catch(()=>{});
+ }
+};
 
-SLC.connect().then(r=>{
- if(!r.db){gate('Penyimpanan tidak tersedia','Halaman ini belum bisa terhubung ke data turnamen. Buka tautan situs dari akun Claude kamu, lalu pilih menu Admin dari sana.');return}
- if(!r.edit){gate('Khusus editor','Halaman ini hanya bisa dipakai pemilik atau editor. Pemilik bisa menambahkan panitia sebagai Editor lewat menu Share di Claude.');return}
+SLC.connect().then(()=>{
  $('gate').hidden=true;$('app').hidden=false;render();SLC.subscribe(render);
 }).catch(()=>gate('Penyimpanan tidak tersedia','Terjadi kesalahan saat menghubungkan data turnamen. Muat ulang halaman ini.'));
 </script>
