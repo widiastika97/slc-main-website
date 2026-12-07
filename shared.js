@@ -45,7 +45,7 @@ function normalize(d){
    if(result)results[id]=result;
    return{id,a:m.a,b:m.b,week:Math.max(0,Math.floor(+m.week||0)),date:m.date||'',time:m.time||''};
   });
- return{teams:normTeams,matches:normMatches,results}}
+ return{teams:normTeams,matches:normMatches,results,weeks:Math.max(0,Math.floor(+d.weeks||0))}}
 
 SLC.state=normalize(null);rebuildT();
 
@@ -58,7 +58,14 @@ SLC.score=id=>{const r=SLC.raw(id);return okScore(r)?{a:r.a,b:r.b}:null};
 SLC.dateIso=i=>SLC.mmatch(i).date||'';
 SLC.date=i=>{const v=SLC.dateIso(i);return v?new Date(v+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):''};
 SLC.time=i=>SLC.mmatch(i).time||'';
-SLC.weekCount=()=>SLC.state.matches.reduce((m,x)=>Math.max(m,x.week||0),0)+1;
+SLC.weekCount=()=>SLC.state.matches.reduce((m,x)=>Math.max(m,x.week||0),0)+(SLC.state.weeks||0)+1;
+SLC.setWeekCount=n=>{n=Math.max(1,Math.min(52,Math.floor(+n||1)));
+ SLC.state.matches.forEach(m=>{if(m.week>=n){delete SLC.state.results[m.id]}});
+ SLC.state.matches=SLC.state.matches.filter(m=>m.week<n);
+ SLC.state.weeks=Math.max(0,n-1-SLC.state.matches.reduce((m,x)=>Math.max(m,x.week||0),0))};
+SLC.addWeek=()=>{SLC.setWeekCount(SLC.weekCount()+1)};
+SLC.removeWeek=()=>{SLC.setWeekCount(SLC.weekCount()-1)};
+SLC.hasResultsIn=w=>SLC.matchesOf(w).some(({m})=>SLC.score(m.id));
 SLC.matchesOf=w=>{const o=[];SLC.state.matches.forEach((m,i)=>{if(m.week===w)o.push({m,i})});return o};
 SLC.all=()=>SLC.state.matches.map((m,i)=>({m,i,w:m.week,x:m.a,y:m.b}));
 SLC.next=()=>SLC.state.matches.find(m=>!SLC.score(m.id))||null;

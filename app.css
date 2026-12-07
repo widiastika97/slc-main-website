@@ -135,6 +135,15 @@ dialog th{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var
 select,input[type=date],input[type=time]{background:var(--surface);color:var(--fg);border:1px solid var(--line);padding:10px 14px;font:700 14px var(--font);color-scheme:dark}
 select{padding-right:8px}
 .wk{display:flex;overflow-x:auto;margin-bottom:32px;padding-top:2px}
+
+/* pengatur jumlah week di admin */
+.wkbar{display:flex;align-items:flex-end;gap:16px}
+.wkbar .wk{flex:1;margin-bottom:0;min-width:0}
+.wkctl{display:flex;gap:8px;padding-bottom:2px}
+.wk-btn{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;font:700 22px var(--font);line-height:1;color:var(--acc2);background:var(--surface);clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);border:0;transition:background .2s cubic-bezier(.2,.8,.2,1)}
+.wk-btn:hover{background:rgba(0,169,232,.28);color:#fff}
+.wk-btn:focus-visible{background:#fff;color:var(--bz-primary-ink);outline:none}
+.wk-btn[disabled]{opacity:.4;cursor:not-allowed}
 .wp{all:unset;cursor:pointer;flex:1;min-width:92px;display:flex;flex-direction:column;align-items:center;gap:14px;position:relative;padding:4px 0 8px;font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
 .wp i{width:16px;height:16px;background:var(--surface);border:2px solid var(--line);transform:rotate(45deg);position:relative;z-index:1}
 .wp::after{content:"";position:absolute;left:50%;right:-50%;bottom:15px;border-top:1px dashed var(--line)}
