@@ -2,7 +2,8 @@
 <title>SLC 2027 Season 1</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="ds/colors_and_type.css">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="vendor/tom-select/tom-select.default.min.css">
+<link rel="stylesheet" href="app.css?v=team-search">
 
 <header class="hd"><div class="wrap hdin">
 <a class="brand" href="#home"><img src="img/slc.webp" alt="SLC"><span>SLC 2027</span></a>
@@ -28,7 +29,7 @@
 <section id="tim" class="sec"><p class="eyebrow">Peserta</p><h2 class="d">Tim</h2><p class="sub">Pilih satu tim untuk melihat susunan pemainnya.</p><div class="teams" id="teams"></div></section>
 
 <section id="jadwal" class="sec"><p class="eyebrow">Regular season</p><h2 class="d">Jadwal</h2><p class="sub">Setiap tim bertemu semua tim lainnya. Satu pertandingan per hari, empat hari per week, tiap pertandingan BO3.</p>
-<div class="flt"><select id="flt" aria-label="Filter tim"></select></div>
+<div class="flt"><select id="flt" data-team-search aria-label="Filter tim"></select></div>
 <div class="wk" id="wk"></div><div class="days" id="day"></div>
 <p class="note">Semua waktu dalam WIB (GMT+7)</p></section>
 
@@ -45,6 +46,8 @@
 <dialog id="sd" class="wide"><div class="dh"><div><h3 class="d" id="sn"></h3><p id="ss"></p></div><button class="x" aria-label="Tutup" onclick="sd.close()">&times;</button></div><div class="shot"><img id="si" alt=""></div></dialog>
 
 <script src="shared.js"></script>
+<script src="vendor/tom-select/tom-select.complete.min.js"></script>
+<script src="team-select.js"></script>
 <script>
 let wi=0,f='all';
 const T=id=>SLC.T[id];
@@ -79,7 +82,15 @@ function renderTeams(){
  const list=tcTeams();
  strip.innerHTML=list.map(t=>`<img src="${SLC.logoSrc(t)}" alt="${esc(t.name)}">`).join('');
  teams.innerHTML=list.map(t=>`<button class="tc" data-id="${t.id}"><span class="in"><span class="im"><img src="${SLC.logoSrc(t)}" alt="Logo ${esc(t.name)}"></span><b>${esc(t.name)}</b><small>${esc(t.tag)}</small></span></button>`).join('');
- flt.innerHTML='<option value="all">Semua tim</option>'+list.map(t=>`<option value="${t.id}"${t.id==f?' selected':''}>${esc(t.short)}</option>`).join('')}
+ const options='<option value="all">Semua tim</option>'+
+  list.map(t=>`<option value="${esc(t.id)}">${esc(t.short)}</option>`).join('');
+ if(flt.dataset.options===options)return;
+ flt.tomselect?.destroy();
+ flt.innerHTML=options;
+ flt.value=f;
+ flt.dataset.options=options;
+ enableTeamSearch(flt.parentElement);
+}
 teams.onclick=e=>{const b=e.target.closest('.tc');if(!b)return;const t=SLC.T[b.dataset.id];
  dn.textContent=t.name;dt.textContent=t.tag;dl.src=SLC.logoSrc(t);
  dr.innerHTML=t.players.map(p=>`<div class="pl"><span class="ph"><img src="${SLC.photoSrc(p)}" alt="Foto ${esc(p.nick)}"></span><b>${esc(p.nick)}${p.c?'<span class="cap">Kapten</span>':''}</b><small>${esc(p.pos)||'—'}</small><small class="mut">${esc(p.name)}</small></div>`).join('');dlg.showModal()};

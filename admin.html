@@ -6,7 +6,7 @@
 <title>SLC Admin</title>
 <link rel="stylesheet" href="ds/colors_and_type.css">
 <link rel="stylesheet" href="vendor/tom-select/tom-select.default.min.css">
-<link rel="stylesheet" href="app.css?v=schedule-editor">
+<link rel="stylesheet" href="app.css?v=team-search">
 </head><body>
 <header class="hd"><div class="wrap hdin">
 <a class="brand" href="index.html"><img src="img/slc.webp" alt="SLC"><span>SLC Admin</span></a>
@@ -27,7 +27,7 @@
 
  <div id="teamPanel">
   <div class="cut nm"><div class="in team-editor">
-   <label class="team-picker" for="teamSelect">Pilih tim <select id="teamSelect"></select></label>
+   <label class="team-picker" for="teamSelect">Pilih tim <select id="teamSelect" data-team-search></select></label>
    <div id="teamsBox"></div>
   </div></div>
  </div>
@@ -43,6 +43,7 @@
 
 <script src="shared.js"></script>
 <script src="vendor/tom-select/tom-select.complete.min.js"></script>
+<script src="team-select.js"></script>
 <script>
 let wi=0;
 let activeTeam;
@@ -69,11 +70,14 @@ async function uploadAsset(el,file){if(!SLC.assets)throw new Error('no-assets');
 
 function renderTeamOptions(){
  activeTeam=SLC.T[activeTeam]?.id||SLC.teams()[0]?.id;
- $('teamSelect').innerHTML=SLC.teams().map(t=>`<option value="${esc(t.id)}"${t.id===activeTeam?' selected':''}>${esc(t.name||t.short||t.id)}</option>`).join('');
+ const select=$('teamSelect');
+ select.tomselect?.destroy();
+ select.innerHTML=SLC.teams().map(t=>`<option value="${esc(t.id)}"${t.id===activeTeam?' selected':''}>${esc(t.name||t.short||t.id)}</option>`).join('');
+ enableTeamSearch($('teamPanel'));
 }
 
-function renderTeams(){
- renderTeamOptions();
+function renderTeams(refreshOptions=true){
+ if(refreshOptions)renderTeamOptions();
  const t=SLC.T[activeTeam];
  if(!t){$('teamsBox').innerHTML='';return}
  const id=esc(t.id);
@@ -120,19 +124,22 @@ function renderSchedule(){
  $('pt').textContent=`${done} dari ${all} pertandingan selesai`;$('pb').style.width=(all?done/all*100:0)+'%';
  $('wk').innerHTML=Array.from({length:SLC.weekCount()},(_,k)=>`<button class="wp" aria-pressed="${k==wi}" data-i="${k}"><span>Week ${k+1}</span><i></i></button>`).join('');
  const list=SLC.matchesOf(wi);
- $('day').innerHTML=list.length?list.map(({m,i})=>{
+ const day=$('day');
+ for(const select of day.querySelectorAll('select[data-team-search]'))select.tomselect?.destroy();
+ day.innerHTML=list.length?list.map(({m,i})=>{
   const r=SLC.raw(m.a,m.b),both=Number.isInteger(r.a)&&Number.isInteger(r.b),bad=both&&!SLC.okScore(r);
   return `<div class="cut dc"><div class="in"><div class="match-fields">
    <label>Tanggal<input type="date" data-mi="${i}" data-mf="date" value="${esc(m.date||'')}"></label>
    <label>Jam<input type="time" data-mi="${i}" data-mf="time" value="${esc(m.time||'')}"></label>
    <button type="button" class="action-icon danger-icon match-remove" data-mrm="${i}" aria-label="Hapus jadwal ${esc(SLC.T[m.a].short)} vs ${esc(SLC.T[m.b].short)}" title="Hapus jadwal">${trashIcon}</button>
-   <label>Tim A<select data-mi="${i}" data-mt="a">${teamOptions(m.a)}</select></label>
-   <label>Tim B<select data-mi="${i}" data-mt="b">${teamOptions(m.b)}</select></label>
+   <label for="match-${i}-a">Tim A<select id="match-${i}-a" data-team-search data-mi="${i}" data-mt="a">${teamOptions(m.a)}</select></label>
+   <label for="match-${i}-b">Tim B<select id="match-${i}-b" data-team-search data-mi="${i}" data-mt="b">${teamOptions(m.b)}</select></label>
   </div>
   <div class="am"><div class="ar"><span class="tn"><img src="${SLC.logoSrc(SLC.T[m.a]||{})}" alt=""><span>${esc((SLC.T[m.a]||{}).short||m.a)}</span></span>${sel(m.a,m.b,'a',r.a)}<b>:</b>${sel(m.a,m.b,'b',r.b)}<span class="tn"><img src="${SLC.logoSrc(SLC.T[m.b]||{})}" alt=""><span>${esc((SLC.T[m.b]||{}).short||m.b)}</span></span></div>
   ${upl(m.a,m.b,i)}
   ${bad?'<p class="warn">Skor belum sah untuk BO3. Pemenang harus punya 2 game.</p>':''}</div></div></div>`}).join('')
   :'<p class="note">Belum ada pertandingan di week ini.</p>';
+ enableTeamSearch(day);
  renderAddMatch();
 }
 
@@ -145,20 +152,13 @@ function renderAddMatch(){
  });
  box.innerHTML=`<div class="add-match-fields">
   <label for="addTeamA">Tim A</label>
-  <select id="addTeamA" data-add="a"><option value="">Cari tim A</option>${teamOptions(previous[0])}</select>
+  <select id="addTeamA" data-add="a" data-team-search><option value="">Cari tim A</option>${teamOptions(previous[0])}</select>
   <label for="addTeamB">Tim B</label>
-  <select id="addTeamB" data-add="b"><option value="">Cari tim B</option>${teamOptions(previous[1])}</select>
+  <select id="addTeamB" data-add="b" data-team-search><option value="">Cari tim B</option>${teamOptions(previous[1])}</select>
   <button type="button" class="btn sm" data-addgo="1">Tambah jadwal</button>
   <p id="addMatchMessage" class="warn" role="status"></p>
  </div>`;
- if(typeof TomSelect==='function'){
-  for(const select of box.querySelectorAll('select[data-add]')){
-   new TomSelect(select,{
-    dropdownParent:'body',
-    render:{no_results:()=>'<div class="no-results">Tim tidak ditemukan</div>'}
-   });
-  }
- }
+ enableTeamSearch(box);
 }
 
 function render(){renderTeams();renderSchedule()}
@@ -200,7 +200,7 @@ $('app').oninput=e=>{const el=e.target,box=e.target.closest('[data-team]');
  if(el.dataset.tf&&box)SLC.setTeam(box.dataset.team,el.dataset.tf,el.value);
  else if(el.dataset.pf&&box)SLC.setPlayer(box.dataset.team,+el.dataset.pi,el.dataset.pf,el.value)};
 $('app').onchange=async e=>{const el=e.target;
- if(el===$('teamSelect')){activeTeam=el.value;renderTeams();return}
+ if(el===$('teamSelect')){activeTeam=el.value;renderTeams(false);return}
  if(el.type==='checkbox'&&el.dataset.cap!==undefined){const box=el.closest('[data-team]');SLC.toggleCaptain(box.dataset.team,+el.dataset.cap,el.checked);SLC.save();return}
  if(el.dataset.up){const f=el.files&&el.files[0];if(!f)return;const [a,b]=el.dataset.up.split('_');$('um').textContent='';SLC.onStatus('saving');
   try{const blob=await shrink(f),res=await SLC.assets.upload(blob);SLC.setShot(a,b,res.id);render();SLC.save()}

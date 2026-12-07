@@ -281,11 +281,14 @@ dialog.wide{width:min(960px,96vw)}
 .add-match-fields button{min-height:38px}
 .add-match-fields .warn{grid-column:1/-1;margin:0}
 .add-match-fields .warn:empty{display:none}
-.add-match-fields .ts-wrapper.single .ts-control{min-height:38px;background:var(--surface);border:1px solid var(--line);box-shadow:none;align-items:center}
-.add-match-fields .ts-control,.add-match-fields .ts-control input{color:var(--fg);font:700 14px var(--font)}
-.add-match-fields .ts-wrapper.single .ts-control::after{border-top-color:var(--mut)}
-.add-match-fields .ts-wrapper.single.dropdown-active .ts-control::after{border-top-color:transparent;border-bottom-color:var(--mut)}
-.add-match-fields .ts-control input::placeholder{color:var(--mut);opacity:1}
+.team-search.ts-wrapper.single .ts-control{min-height:38px;background:var(--surface);border:1px solid var(--line);box-shadow:none;align-items:center}
+.team-search .ts-control,.team-search .ts-control input{color:var(--fg);font:700 14px var(--font)}
+.team-search.ts-wrapper.single .ts-control::after{border-top-color:var(--mut)}
+.team-search.ts-wrapper.single.dropdown-active .ts-control::after{border-top-color:transparent;border-bottom-color:var(--mut)}
+.team-search .ts-control input::placeholder{color:var(--mut);opacity:1}
+.team-search{min-width:0}
+.team-picker .team-search,.flt .team-search{min-width:min(14rem,55vw)}
+.team-search.focus .ts-control{outline:2px solid var(--acc2);outline-offset:1px}
 body>.ts-dropdown{background:var(--surface);border-color:var(--line);color:var(--fg);z-index:20}
 body>.ts-dropdown .active{background:var(--raise);color:var(--fg)}
 body>.ts-dropdown .no-results{color:var(--mut)}
