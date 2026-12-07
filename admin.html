@@ -6,7 +6,7 @@
 <title>SLC Admin</title>
 <link rel="stylesheet" href="ds/colors_and_type.css">
 <link rel="stylesheet" href="vendor/tom-select/tom-select.default.min.css">
-<link rel="stylesheet" href="app.css?v=rematches">
+<link rel="stylesheet" href="app.css?v=week-controls">
 </head><body>
 <header class="hd"><div class="wrap hdin">
 <a class="brand" href="index.html"><img src="img/slc.webp" alt="SLC"><span>SLC Admin</span></a>
@@ -33,7 +33,7 @@
  </div>
 
  <div id="schedulePanel" hidden>
- <div class="wkbar"><div class="wk" id="wk"></div>
+ <div class="wkbar" id="weekBar"><div class="wk" id="wk"></div>
  <div class="wkctl" role="group" aria-label="Kelola jumlah week">
   <button type="button" class="wk-btn" data-wkrm="-1" title="Kurangi week" aria-label="Kurangi week">&minus;</button>
   <button type="button" class="wk-btn" data-wkadd="1" title="Tambah week" aria-label="Tambah week">+</button>
@@ -45,7 +45,7 @@
 </section>
 </main>
 
-<script src="shared.js?v=rematches"></script>
+<script src="shared.js?v=week-controls"></script>
 <script src="vendor/tom-select/tom-select.complete.min.js"></script>
 <script src="team-select.js"></script>
 <script>
@@ -169,7 +169,7 @@ function renderAddMatch(){
 
 function render(){renderTeams();renderSchedule()}
 
-$('wk').onclick=e=>{
+$('weekBar').onclick=e=>{
  const ctl=e.target.closest('[data-wkadd],[data-wkrm]');
  if(ctl){
   if(ctl.dataset.wkadd){SLC.addWeek();wi=SLC.weekCount()-1}

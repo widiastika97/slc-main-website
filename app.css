@@ -137,7 +137,7 @@ select{padding-right:8px}
 .wk{display:flex;overflow-x:auto;margin-bottom:32px;padding-top:2px}
 
 /* pengatur jumlah week di admin */
-.wkbar{display:flex;align-items:flex-end;gap:16px}
+.wkbar{display:flex;align-items:flex-end;gap:16px;margin-bottom:28px}
 .wkbar .wk{flex:1;margin-bottom:0;min-width:0}
 .wkctl{display:flex;gap:8px;padding-bottom:2px}
 .wk-btn{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;font:700 22px var(--font);line-height:1;color:var(--acc2);background:var(--surface);clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);border:0;transition:background .2s cubic-bezier(.2,.8,.2,1)}
