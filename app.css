@@ -123,7 +123,7 @@ dialog th{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var
 .pl{display:flex;flex-direction:column;align-items:center;gap:6px;width:144px;max-width:100%;text-align:center;overflow-wrap:anywhere}
 .player-portrait{position:relative;display:block;width:min(104px,100%)}
 .pl .ph{width:100%;aspect-ratio:1;display:grid;place-items:center;overflow:hidden;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);background:radial-gradient(circle at 50% 38%,rgba(0,169,232,.28),transparent 72%),color-mix(in srgb,var(--raise) 70%,#000);border:1px solid var(--line)}
-.captain-mark{position:absolute;top:6px;right:6px;display:grid;place-items:center;width:22px;height:22px;border:1px solid var(--acc2);border-radius:50%;background:var(--surface);color:var(--acc2);font-size:12px;font-weight:700;line-height:1}
+.captain-mark{position:absolute;top:-5px;right:-5px;display:grid;place-items:center;width:32px;height:32px;border:2px solid var(--surface);border-radius:50%;background:#ffcc64;color:#251633;box-shadow:0 2px 8px #08051a99;font-size:17px;font-weight:700;line-height:1}
 .pl .ph img{width:100%;height:100%;object-fit:cover}
 .pl b{font-size:14px;line-height:1.2;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;text-transform:uppercase;letter-spacing:.02em}
 .pl small{font-size:12px;color:var(--acc2);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
