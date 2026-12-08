@@ -3,7 +3,7 @@ const DEFAULT_TEAMS=[{"id": "hdpe", "name": "HDPE", "short": "HDPE", "tag": "Hea
 
 const SLC={DEFAULT_TEAMS,T:{},busy:false,dirty:false,subs:[],onStatus:()=>{}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const okScore=r=>!!r&&Number.isInteger(r.a)&&Number.isInteger(r.b)&&r.a>=0&&r.b>=0&&r.a<=2&&r.b<=2&&r.a!==r.b&&(r.a===2||r.b===2);
+const okScore=(r,max)=>!!r&&Number.isInteger(r.a)&&Number.isInteger(r.b)&&r.a>=0&&r.b>=0&&r.a<=max&&r.b<=max&&r.a!==r.b&&(r.a===Math.ceil((max+1)/2)||r.b===Math.ceil((max+1)/2));
 SLC.esc=esc;SLC.okScore=okScore;
 
 const slug=id=>String(id||'').toLowerCase().replace(/[^a-z0-9]+/g,'').slice(0,12);
@@ -43,7 +43,7 @@ function normalize(d){
    const id=m.id||'legacy-'+m.a+'-'+m.b;
    const result=d.results?.[m.id||m.a+'_'+m.b];
    if(result)results[id]=result;
-   return{id,a:m.a,b:m.b,week:Math.max(0,Math.floor(+m.week||0)),date:m.date||'',time:m.time||''};
+   return{id,a:m.a,b:m.b,week:Math.max(0,Math.floor(+m.week||0)),date:m.date||'',time:m.time||'',bo:Math.max(1,Math.min(9,Math.floor(+m.bo||3)))};
   });
  return{teams:normTeams,matches:normMatches,results,weeks:Math.max(0,Math.floor(+d.weeks||0))}}
 
@@ -54,7 +54,7 @@ SLC.team=id=>SLC.T[id];
 SLC.matches=()=>SLC.state.matches;
 SLC.mmatch=i=>SLC.state.matches[i]||{};
 SLC.raw=id=>SLC.state.results[id]||{};
-SLC.score=id=>{const r=SLC.raw(id);return okScore(r)?{a:r.a,b:r.b}:null};
+SLC.score=id=>{const m=SLC.state.matches.find(x=>x.id===id);const r=SLC.raw(id);return m&&okScore(r,(m.bo||3)-1)?{a:r.a,b:r.b}:null};
 SLC.dateIso=i=>SLC.mmatch(i).date||'';
 SLC.date=i=>{const v=SLC.dateIso(i);return v?new Date(v+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):''};
 SLC.time=i=>SLC.mmatch(i).time||'';
@@ -80,10 +80,15 @@ SLC.subscribe=f=>{SLC.subs.push(f);return f};
 const emit=()=>SLC.subs.forEach(f=>{try{f()}catch(e){}});
 
 // mutasi jadwal & tim
-SLC.setMatch=(i,f,v)=>{const m=SLC.state.matches[i];if(!m)return;m[f]=v};
+SLC.setMatch=(i,f,v)=>{const m=SLC.state.matches[i];if(!m)return;
+ if(f==='bo'){const n=Math.max(1,Math.min(9,Math.floor(+v||3)));if(n===m.bo)return;m.bo=n;
+  // skor yang tidak sah untuk BO baru dibersihkan
+  if(!okScore(SLC.state.results[m.id],n-1))SLC.clearResult(m.id);
+  return}
+ m[f]=v};
 SLC.setScore=(k,side,v)=>{const r=SLC.state.results[k]=SLC.state.results[k]||{a:null,b:null};r[side]=v===''?null:+v;
  if(r.a==null&&r.b==null&&!r.shot)delete SLC.state.results[k]};
-SLC.addMatch=(a,b,week)=>{if(!a||!b||a===b)return;const count=SLC.weekCount();SLC.state.matches.push({id:crypto.randomUUID(),a,b,week:Math.max(0,Math.floor(+week||0)),date:'',time:''});keepWeekCount(count)};
+SLC.addMatch=(a,b,week)=>{if(!a||!b||a===b)return;const count=SLC.weekCount();SLC.state.matches.push({id:crypto.randomUUID(),a,b,week:Math.max(0,Math.floor(+week||0)),date:'',time:'',bo:3});keepWeekCount(count)};
 SLC.removeMatch=i=>{const m=SLC.state.matches[i];if(!m)return;const count=SLC.weekCount();delete SLC.state.results[m.id];SLC.state.matches.splice(i,1);keepWeekCount(count)};
 SLC.setTeam=(id,f,v)=>{const t=SLC.T[id];if(!t)return;t[f]=v};
 SLC.setPlayer=(tid,pi,f,v)=>{const p=(SLC.T[tid]||{players:[]}).players[pi];if(p)p[f]=v};

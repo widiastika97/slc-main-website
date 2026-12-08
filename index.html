@@ -28,10 +28,10 @@
 <div class="wrap">
 <section id="tim" class="sec"><p class="eyebrow">Peserta</p><h2 class="d">Tim</h2><p class="sub">Pilih satu tim untuk melihat susunan pemainnya.</p><div class="teams" id="teams"></div></section>
 
-<section id="jadwal" class="sec"><p class="eyebrow">Regular season</p><h2 class="d">Jadwal</h2><p class="sub">Setiap tim bertemu semua tim lainnya. Satu pertandingan per hari, empat hari per week, tiap pertandingan BO3.</p>
+<section id="jadwal" class="sec"><p class="eyebrow">Regular season</p><h2 class="d">Jadwal</h2><p class="sub">Setiap tim bertemu semua tim lainnya. Format pertandingan (BO1/BO3/BO5/BO7) ditentukan panitia untuk tiap pertandingan.</p>
 <div class="flt"><select id="flt" data-team-search aria-label="Filter tim"></select></div>
 <div class="wk" id="wk"></div><div class="days" id="day"></div>
-<p class="note">Semua waktu dalam WIB (GMT+7)</p></section>
+<p class="note">Semua waktu dalam WITA (GMT+8)</p></section>
 
 <section id="klasemen" class="sec"><p class="eyebrow">Peringkat</p><h2 class="d">Klasemen</h2><p class="sub">Diurutkan berdasarkan poin (1 poin per kemenangan), lalu selisih game, lalu game menang.</p>
 <div class="cut"><div class="in tw"><table class="st" id="stat"></table></div></div></section>
@@ -63,7 +63,7 @@ function renderHome(){
  const m=SLC.next();
  if(m){const dt=SLC.date(SLC.matches().indexOf(m)),tm=SLC.time(SLC.matches().indexOf(m));
   const X=T(m.a),Y=T(m.b);
-  nm.innerHTML=`<p class="eyebrow">Pertandingan berikutnya &middot; Week ${m.week+1}</p><div class="nmr"><div class="nt"><img src="${SLC.logoSrc(X)}" alt="">${esc(X.short)}</div><div class="nv"><b>VS</b><span>${dt?esc(dt):'Tanggal diumumkan'}</span><span>${tm?esc(tm)+' WIB':'BO3'}</span></div><div class="nt"><img src="${SLC.logoSrc(Y)}" alt="">${esc(Y.short)}</div></div>`}
+  nm.innerHTML=`<p class="eyebrow">Pertandingan berikutnya &middot; Week ${m.week+1} &middot; BO${m.bo||3}</p><div class="nmr"><div class="nt"><img src="${SLC.logoSrc(X)}" alt="">${esc(X.short)}</div><div class="nv"><b>VS</b><span>${dt?esc(dt):'Tanggal diumumkan'}</span><span>${tm?esc(tm)+' WITA':'Format BO'+(m.bo||3)}</span></div><div class="nt"><img src="${SLC.logoSrc(Y)}" alt="">${esc(Y.short)}</div></div>`}
  else{const top=SLC.table()[0];if(!top)return;const t=T(top.id);
   nm.innerHTML=`<p class="eyebrow">Regular season selesai</p><div class="nmr"><div class="nt"><img src="${SLC.logoSrc(t)}" alt="">${esc(t.short)}</div><div class="nv"><b>#1</b><span>Puncak klasemen</span></div><div class="nt"></div></div>`}}
 
@@ -72,7 +72,7 @@ function renderSchedule(){
  const out=SLC.matchesOf(wi).map(({m,i})=>({m,i,x:m.a,y:m.b})).filter(o=>f=='all'||o.x==f||o.y==f).map(({m,x,y,i})=>{
   const s=SLC.score(m.id),tm=SLC.time(i),sh=SLC.shot(m.id);
   const A=s?`<b class="n ${s.a>s.b?'w':''}">${s.a}</b>`:'<b class="n e">-</b>',B=s?`<b class="n ${s.b>s.a?'w':''}">${s.b}</b>`:'<b class="n e">-</b>';
-  const mid=`<div class="mc"><span class="t">${tm?esc(tm):(s?'Selesai':'BO3')}</span>${sh?`<button class="dtl" data-match="${m.id}">Details</button>`:''}</div>`;
+  const mid=`<div class="mc"><span class="t">${tm?esc(tm):(s?'Selesai':'BO'+(m.bo||3))}</span>${sh?`<button class="dtl" data-match="${m.id}">Details</button>`:''}</div>`;
   return `<div class="cut dc"><div class="in"><span class="dt">${esc(SLC.date(i)||'Tanggal diumumkan')}</span><div class="mt">${tmv(x,s&&s.b>s.a)}${A}${mid}${B}${tmv(y,s&&s.a>s.b)}</div></div></div>`}).join('');
  day.innerHTML=out||'<p class="note">Tidak ada pertandingan.</p>'}
 

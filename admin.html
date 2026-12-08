@@ -40,7 +40,7 @@
  </div></div>
  <div class="days" id="day"></div>
  <div class="cut nm schedule-add"><div class="in am" id="addBox"></div></div>
- <p class="note">Skor BO3 yang sah: 2-0, 2-1, 1-2, atau 0-2. Skor lain tidak dihitung di klasemen.</p>
+ <p class="note">Skor yang sah: pemenang harus mencapai mayoritas format (BO3: 2-0/2-1/1-2/0-2, BO5: 3-x, dst). Skor lain tidak dihitung di klasemen.</p>
  </div>
 </section>
 </main>
@@ -63,7 +63,7 @@ function gate(title,msg){$('gate').innerHTML=`<h1 class="d">${esc(title)}</h1><p
 const teamOptions=v=>SLC.teams().map(t=>`<option value="${esc(t.id)}"${t.id===v?' selected':''}>${esc(t.short)}</option>`).join('');
 function assertWi(){if(wi>=SLC.weekCount())wi=SLC.weekCount()-1}
 
-function sel(m,side,v){return `<select data-m="${m.id}" data-side="${side}" aria-label="Skor ${esc((SLC.T[m[side]]).short)}"><option value="">-</option>${[0,1,2].map(n=>`<option value="${n}"${v===n?' selected':''}>${n}</option>`).join('')}</select>`}
+function sel(m,side,v){const max=(m.bo||3)-1;return `<select data-m="${m.id}" data-side="${side}" aria-label="Skor ${esc((SLC.T[m[side]]).short)}"><option value="">-</option>${Array.from({length:max+1},(_,n)=>`<option value="${n}"${v===n?' selected':''}>${n}</option>`).join('')}</select>`}
 
 function upl(m,d){if(!SLC.assets)return '<p class="warn">Upload screenshot belum tersedia di halaman ini.</p>';const id=SLC.shot(m.id);
  return `<div class="up"><button type="button" class="btn g sm" data-pick="f${d}">${id?'Ganti screenshot':'Upload screenshot'}</button><input class="vh" type="file" accept="image/*" id="f${d}" data-up="${m.id}" aria-label="Pilih screenshot hasil">${id?`<img class="th" src="${SLC.shotUrl(id)}" alt="Screenshot hasil"><button type="button" class="lnk" data-rm="${m.id}">Hapus</button>`:''}</div>`}
@@ -137,13 +137,14 @@ function renderSchedule(){
   return `<div class="cut dc"><div class="in"><div class="match-fields">
    <label>Tanggal<input type="date" data-mi="${i}" data-mf="date" value="${esc(m.date||'')}"></label>
    <label>Jam<input type="time" data-mi="${i}" data-mf="time" value="${esc(m.time||'')}"></label>
+   <label>Format<select data-mi="${i}" data-mf="bo">${[1,3,5,7].map(n=>`<option value="${n}"${(m.bo||3)===n?' selected':''}>BO${n}</option>`).join('')}</select></label>
    <button type="button" class="action-icon danger-icon match-remove" data-mrm="${i}" aria-label="Hapus jadwal ${esc(SLC.T[m.a].short)} vs ${esc(SLC.T[m.b].short)}" title="Hapus jadwal">${trashIcon}</button>
    <label for="match-${i}-a">Tim A<select id="match-${i}-a" data-team-search data-mi="${i}" data-mt="a">${teamOptions(m.a)}</select></label>
    <label for="match-${i}-b">Tim B<select id="match-${i}-b" data-team-search data-mi="${i}" data-mt="b">${teamOptions(m.b)}</select></label>
   </div>
   <div class="am"><div class="ar"><span class="tn"><img src="${SLC.logoSrc(SLC.T[m.a]||{})}" alt=""><span>${esc((SLC.T[m.a]||{}).short||m.a)}</span></span>${sel(m,'a',r.a)}<b>:</b>${sel(m,'b',r.b)}<span class="tn"><img src="${SLC.logoSrc(SLC.T[m.b]||{})}" alt=""><span>${esc((SLC.T[m.b]||{}).short||m.b)}</span></span></div>
   ${upl(m,i)}
-  ${bad?'<p class="warn">Skor belum sah untuk BO3. Pemenang harus punya 2 game.</p>':''}</div></div></div>`}).join('')
+  ${bad?`<p class="warn">Skor belum sah untuk BO${m.bo||3}. Pemenang harus punya ${Math.ceil((m.bo||3)/2)} game (contoh: ${Math.ceil((m.bo||3)/2)}-0).</p>`:''}</div></div></div>`}).join('')
   :'<p class="note">Belum ada pertandingan di week ini.</p>';
  enableTeamSearch(day);
  renderAddMatch();
